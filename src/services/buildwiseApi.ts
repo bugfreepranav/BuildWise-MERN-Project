@@ -1,6 +1,11 @@
+import type {
+  BudgetAdvisory,
+  ParsedProjectBrief,
+} from "../../shared/advisor.js";
 import type { ConstructionType } from "../../shared/domain.js";
 import type { EstimateInput, EstimateResult } from "../../shared/estimator.js";
 import type {
+  AdvisorRequestInput,
   ContactFormValues,
   LoginInput,
   RegisterInput,
@@ -117,6 +122,22 @@ export const inquiriesApi = {
         createdAt: string;
       };
     }>("/api/inquiries", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+};
+
+export interface AdvisorAnalyzeResponse {
+  mode: "ai+deterministic" | "deterministic";
+  parsedBrief: ParsedProjectBrief | null;
+  estimate: EstimateResult;
+  advisory: BudgetAdvisory;
+  narrative: string | null;
+}
+
+export const advisorApi = {
+  analyze: (body: AdvisorRequestInput) =>
+    apiFetch<AdvisorAnalyzeResponse>("/api/advisor/analyze", {
       method: "POST",
       body: JSON.stringify(body),
     }),

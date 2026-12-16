@@ -111,3 +111,25 @@ export const createEstimateSchema = z.object({
   projectId: z.string().trim().min(1).optional(),
   input: calculatorSchema,
 });
+
+export const advisorRequestSchema = z
+  .object({
+    brief: z
+      .string()
+      .trim()
+      .min(5, "Please describe your project in at least 5 characters.")
+      .max(600, "Project brief cannot exceed 600 characters.")
+      .optional(),
+    input: calculatorSchema.optional(),
+    targetBudgetInr: z
+      .number({ error: "Target budget must be a valid number." })
+      .finite("Target budget must be finite.")
+      .positive("Target budget must be greater than 0.")
+      .max(1_000_000_000, "Target budget exceeds maximum limit.")
+      .optional(),
+  })
+  .refine((v) => Boolean(v.brief || v.input), {
+    message: "Provide either a project brief or calculator parameters.",
+  });
+
+export type AdvisorRequestInput = z.infer<typeof advisorRequestSchema>;

@@ -1,6 +1,6 @@
 import { MongoMemoryServer } from "mongodb-memory-server";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.js";
 import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { EstimateModel } from "../models/Estimate.js";
@@ -194,5 +194,75 @@ describe("BuildWise MERN API", () => {
 
     expect(ok.body.inquiry.status).toBe("new");
     expect(await InquiryModel.countDocuments()).toBe(1);
+  });
+
+  it("runs deterministic scope/budget analysis and optional Gemini narrative with graceful fallback", async () => {
+    await request(app).post("/api/advisor/analyze").send({}).expect(400);
+
+    const detRes = await request(app)
+      .post("/api/advisor/analyze")
+      .send({
+        brief: "1800 sq ft G+1 duplex villa in Ranchi within 65 lakh",
+      })
+      .expect(200);
+
+    expect(detRes.body.mode).toBe("deterministic");
+    expect(detRes.body.narrative).toBeNull();
+    expect(detRes.body.estimate.area).toBe(1800);
+    expect(detRes.body.estimate.floors).toBe(2);
+    expect(detRes.body.estimate.type).toBe("Villa / Duplex");
+    expect(detRes.body.advisory.budgetStatus).toBe("over");
+    expect(detRes.body.advisory.recommendations.length).toBeGreaterThan(0);
+
+    // Optional Gemini narrative enrichment when GEMINI_API_KEY is configured.
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [{ text: "- Focus on standard finishes to save budget." }],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        )
+      )
+    );
+
+    try {
+      const aiRes = await request(app)
+        .post("/api/advisor/analyze")
+        .send({
+          brief: "1800 sq ft G+1 duplex villa in Ranchi within 65 lakh",
+        })
+        .expect(200);
+
+      expect(aiRes.body.mode).toBe("ai+deterministic");
+      expect(aiRes.body.narrative).toContain("standard finishes");
+
+      // Upstream error falls back cleanly to deterministic output without failing request.
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(new Response("upstream error", { status: 503 }))
+      );
+
+      const fallbackRes = await request(app)
+        .post("/api/advisor/analyze")
+        .send({
+          brief: "1800 sq ft G+1 duplex villa in Ranchi within 65 lakh",
+        })
+        .expect(200);
+
+      expect(fallbackRes.body.mode).toBe("deterministic");
+      expect(fallbackRes.body.narrative).toBeNull();
+    } finally {
+      delete process.env.GEMINI_API_KEY;
+      vi.unstubAllGlobals();
+    }
   });
 });

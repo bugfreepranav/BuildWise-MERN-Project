@@ -8,7 +8,8 @@ BuildWise is a full-stack TypeScript **MERN** web application for estimating res
 
 ## Key Features
 
-- **Instant Hero Quick Preview & Full BOQ Calculator (`/calculator`)**
+- **Instant Hero Quick Preview, AI Scope Advisor & Full BOQ Calculator (`/calculator`)**
+  - Includes a deterministic-grounded **AI Scope & Budget Advisor** that parses natural-language briefs (`"1800 sq ft G+1 duplex villa in Ranchi within 65 lakh"`), computes budget headroom/overage, recommends verified cost-optimization scenarios, and optionally enriches explanations via Gemini (`GEMINI_API_KEY`) without inventing prices.
   - Estimates total construction cost, duration, and material quantities (`Cement`, `Steel`, `Bricks`, `Sand`, `Aggregate`, plus Plumbing/Electrical & Hardware) based on built-up area, construction type (`Residential`, `Villa / Duplex`, `Commercial`), material quality (`Basic`, `Standard`, `Premium`), city tier (`Tier 1`, `Tier 2`, `Tier 3`), floors (`1–5`), optional 5% contingency buffer, and optional custom rate override.
   - Reconciles itemized material costs directly with the Cost Distribution Pie Chart and ₹-scaled Material Cost Bar Chart (`Chart.js`).
   - Compares `Basic`, `Standard`, and `Premium` tiers side-by-side.
@@ -26,7 +27,7 @@ BuildWise is a full-stack TypeScript **MERN** web application for estimating res
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router v7, TanStack Query, React Hook Form + Zod, Chart.js (`react-chartjs-2`), `jsPDF` + `jspdf-autotable`, Framer Motion, React Toastify, Lucide React
 - **Backend:** Node.js, Express 5, TypeScript, Mongoose 9 (MongoDB), JWT (HTTP-only cookies), `bcryptjs`, Helmet, CORS, Express Rate Limit, `esbuild`
-- **Shared Core:** `shared/` (`domain.ts`, `estimator.ts`, `schemas.ts`) shared between browser and API
+- **Shared Core:** `shared/` (`domain.ts`, `estimator.ts`, `advisor.ts`, `schemas.ts`) shared between browser and API
 - **Testing & CI:** Vitest, Supertest, `mongodb-memory-server`, Playwright, GitHub Actions (`.github/workflows/ci.yml`)
 
 ---
@@ -138,6 +139,7 @@ npm --prefix server run build
 | `GET / POST /api/estimates` | Cookie | List or create server-recomputed BOQ estimates |
 | `GET / DELETE /api/estimates/:id` | Cookie | Read or delete an owned estimate |
 | `POST /api/inquiries` | Public | Validate and persist a contact inquiry |
+| `POST /api/advisor/analyze` | Public | Parse brief, compute deterministic BOQ optimization, and optional Gemini narrative |
 
 ---
 

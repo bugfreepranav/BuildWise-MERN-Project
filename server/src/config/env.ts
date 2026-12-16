@@ -9,6 +9,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().optional(),
   CLIENT_ORIGIN: z.string().min(1).default("http://localhost:5173"),
   COOKIE_NAME: z.string().min(1).default("buildwise_token"),
+  GEMINI_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: z.string().trim().default("gemini-2.5-flash"),
 });
 
 export interface AppEnv {
@@ -18,6 +20,8 @@ export interface AppEnv {
   JWT_SECRET: string;
   CLIENT_ORIGIN: string;
   COOKIE_NAME: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL: string;
 }
 
 const DEV_FALLBACK_SECRET =
@@ -47,5 +51,7 @@ export function getEnv(): AppEnv {
     JWT_SECRET: parsed.JWT_SECRET ?? DEV_FALLBACK_SECRET,
     CLIENT_ORIGIN: parsed.CLIENT_ORIGIN,
     COOKIE_NAME: parsed.COOKIE_NAME,
+    ...(parsed.GEMINI_API_KEY ? { GEMINI_API_KEY: parsed.GEMINI_API_KEY } : {}),
+    GEMINI_MODEL: parsed.GEMINI_MODEL,
   };
 }

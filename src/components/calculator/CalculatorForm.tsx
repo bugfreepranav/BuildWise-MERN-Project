@@ -38,6 +38,7 @@ import {
   calculatorSchema,
   type CalculatorFormValues,
 } from "../../utils/schemas";
+import AiAdvisorPanel from "./AiAdvisorPanel";
 import ResultCard, { type SaveEstimateOptions } from "./ResultCard";
 
 function parseInitialParams(searchParams: URLSearchParams): {
@@ -219,6 +220,25 @@ function CalculatorForm() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
+      <AiAdvisorPanel
+        currentInput={result ? toEstimateInput(result) : undefined}
+        onApplyEstimate={(applied, label) => {
+          reset({
+            area: applied.area,
+            type: applied.type,
+            quality: applied.quality,
+            locationTier: applied.locationTier,
+            floors: applied.floors,
+            includeContingency: applied.includeContingency,
+            customRatePerSqft: applied.customRatePerSqft,
+          });
+          setResult(applied);
+          if (label === "AI Scope Brief") {
+            toast.info("Calculator updated from project brief.");
+          }
+        }}
+      />
+
       <div className="rounded-3xl bg-white p-8 shadow-xl md:p-10">
         <div className="mb-10 text-center">
           <h1 className="text-4xl font-bold text-slate-900">

@@ -6,6 +6,7 @@ import helmet from "helmet";
 import { getDbStatus } from "./config/db.js";
 import { getEnv } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { advisorRouter } from "./routes/advisor.js";
 import { authRouter } from "./routes/auth.js";
 import { estimatesRouter } from "./routes/estimates.js";
 import { inquiriesRouter } from "./routes/inquiries.js";
@@ -52,6 +53,13 @@ export function createApp() {
     legacyHeaders: false,
     message: { error: "Too many inquiries submitted, please try again later." },
   });
+  const advisorLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: isTest ? 1000 : 40,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many advisor requests, please try again later." },
+  });
 
   app.get("/api/health", (_req, res) => {
     res.json({
@@ -65,6 +73,7 @@ export function createApp() {
   app.use("/api/projects", projectsRouter);
   app.use("/api/estimates", estimatesRouter);
   app.use("/api/inquiries", inquiryLimiter, inquiriesRouter);
+  app.use("/api/advisor", advisorLimiter, advisorRouter);
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "API route not found", code: "NOT_FOUND" });

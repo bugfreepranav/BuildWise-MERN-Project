@@ -45,3 +45,23 @@ test("calculator inline validation, projects filter, gallery lightbox, contact v
   await page.goto("/does-not-exist");
   await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
 });
+
+test("AI Scope & Budget Advisor parses brief, flags budget overage, and applies scenario", async ({
+  page,
+}) => {
+  await page.goto("/calculator");
+  await page
+    .locator("#advisor-brief")
+    .fill("1800 sq ft G+1 duplex villa in Ranchi within 65 lakh");
+  await page.getByRole("button", { name: "Analyze & Optimize" }).click();
+
+  await expect(page.getByText(/Over Target by ₹/)).toBeVisible();
+  await expect(page.getByText("Verified Optimization Scenarios")).toBeVisible();
+  await expect(page.getByText("₹ 86,48,640").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Apply Scenario" }).first().click();
+  await expect(
+    page.getByText("Switch finishes from Standard to Basic").first()
+  ).toBeVisible();
+  await expect(page.getByText("₹ 70,76,160").first()).toBeVisible();
+});
