@@ -2,6 +2,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
 import ContactCTA from "../components/home/ContactCTA";
+import { ApiError } from "../services/api";
+import { inquiriesApi } from "../services/buildwiseApi";
 import { contactSchema, type ContactFormValues } from "../utils/schemas";
 
 function Contact() {
@@ -14,11 +16,26 @@ function Contact() {
     resolver: zodResolver(contactSchema),
   });
 
-  const onSubmit = (data: ContactFormValues) => {
-    toast.success(
-      `Thanks, ${data.name}! Your inquiry has been validated (backend storage arrives in Phase 4).`
-    );
-    reset();
+  const onSubmit = async (data: ContactFormValues) => {
+    try {
+      await inquiriesApi.submit(data);
+      toast.success(
+        `Thanks, ${data.name}! Your inquiry has been saved and our team will reach out.`
+      );
+      reset();
+    } catch (err) {
+      if (err instanceof ApiError && err.isUnavailable) {
+        toast.info(
+          "Inquiry validated, but the cloud API is offline right now. Please call or email us directly."
+        );
+        return;
+      }
+      toast.error(
+        err instanceof ApiError
+          ? err.message
+          : "Unable to send inquiry right now."
+      );
+    }
   };
 
   return (
@@ -115,7 +132,7 @@ function Contact() {
               disabled={isSubmitting}
               className="w-full cursor-pointer rounded-xl bg-orange-500 py-4 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-60"
             >
-              Send Message
+              {isSubmitting ? "Sending Message..." : "Send Message"}
             </button>
           </form>
         </div>

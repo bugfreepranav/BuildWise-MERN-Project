@@ -1,19 +1,36 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { Chart as ChartJS } from "chart.js";
 import { Bookmark } from "lucide-react";
-import CostPieChart from "./CostPieChart";
-import MaterialBarChart from "./MaterialBarChart";
-import DownloadPDF from "./DownloadPDF";
+import type { ProjectRecord } from "../../services/buildwiseApi";
 import type { EstimateResult } from "../../utils/estimator";
+import CostPieChart from "./CostPieChart";
+import DownloadPDF from "./DownloadPDF";
+import MaterialBarChart from "./MaterialBarChart";
+
+export interface SaveEstimateOptions {
+  label?: string;
+  projectId?: string;
+}
 
 interface ResultCardProps {
   result: EstimateResult;
-  onSave?: () => void;
+  projects?: ProjectRecord[];
+  isCloudSignedIn?: boolean;
+  isSaving?: boolean;
+  onSave?: (options?: SaveEstimateOptions) => Promise<void> | void;
 }
 
-function ResultCard({ result, onSave }: ResultCardProps) {
+function ResultCard({
+  result,
+  projects = [],
+  isCloudSignedIn = false,
+  isSaving = false,
+  onSave,
+}: ResultCardProps) {
   const pieChartRef = useRef<ChartJS<"pie"> | undefined>(undefined);
   const barChartRef = useRef<ChartJS<"bar"> | undefined>(undefined);
+  const [label, setLabel] = useState("");
+  const [projectId, setProjectId] = useState("");
 
   const {
     totalCost,
@@ -32,6 +49,15 @@ function ResultCard({ result, onSave }: ResultCardProps) {
     boqItems,
     tierComparison,
   } = result;
+
+  const handleSaveClick = async () => {
+    if (!onSave) return;
+    await onSave({
+      label: label.trim() || undefined,
+      projectId: projectId || undefined,
+    });
+    setLabel("");
+  };
 
   return (
     <div className="mt-10 space-y-8 rounded-3xl bg-slate-100 p-6 shadow-lg md:p-8">
@@ -67,7 +93,8 @@ function ResultCard({ result, onSave }: ResultCardProps) {
         </h3>
         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <strong>Footprint Area:</strong> {area.toLocaleString("en-IN")} sq.ft
+            <strong>Footprint Area:</strong> {area.toLocaleString("en-IN")}{" "}
+            sq.ft
           </div>
           <div>
             <strong>Total Built-up:</strong>{" "}
@@ -189,6 +216,51 @@ function ResultCard({ result, onSave }: ResultCardProps) {
         <MaterialBarChart boqItems={boqItems} chartRef={barChartRef} />
       </div>
 
+      {onSave && isCloudSignedIn && (
+        <div className="rounded-2xl bg-white p-5 shadow">
+          <div className="grid gap-3 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="save-est-label"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
+                Estimate Label (Optional)
+              </label>
+              <input
+                id="save-est-label"
+                type="text"
+                placeholder="e.g. Phase 1 Structural Quote"
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="save-est-project"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
+                Assign to Project (Optional)
+              </label>
+              <select
+                id="save-est-project"
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+              >
+                <option value="">Standalone Estimate</option>
+                {projects.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
+
       <p className="text-center text-xs text-slate-500">
         Disclaimer: Estimates use indicative baseline market rates and standard
         thumb-rules for preliminary planning only; request a site survey for a
@@ -199,11 +271,16 @@ function ResultCard({ result, onSave }: ResultCardProps) {
         {onSave && (
           <button
             type="button"
-            onClick={onSave}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-7 py-4 font-semibold text-slate-900 transition hover:bg-slate-900 hover:text-white"
+            disabled={isSaving}
+            onClick={handleSaveClick}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-7 py-4 font-semibold text-slate-900 transition hover:bg-slate-900 hover:text-white disabled:opacity-60"
           >
             <Bookmark size={18} />
-            Save Estimate
+            {isSaving
+              ? "Saving..."
+              : isCloudSignedIn
+                ? "Save Estimate to Cloud"
+                : "Save Estimate"}
           </button>
         )}
 

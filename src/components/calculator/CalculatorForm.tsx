@@ -1,10 +1,17 @@
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
-import { BookmarkCheck, Trash2 } from "lucide-react";
+import { BookmarkCheck, Cloud, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
-import ResultCard from "./ResultCard";
+import { useAuth } from "../../context/AuthContext";
+import { ApiError } from "../../services/api";
+import {
+  estimatesApi,
+  projectsApi,
+  type EstimateRecord,
+} from "../../services/buildwiseApi";
 import {
   CONSTRUCTION_TYPES,
   FLOOR_OPTIONS,
@@ -16,7 +23,11 @@ import {
   type LocationTier,
   type QualityType,
 } from "../../utils/constants";
-import { calculateEstimate, type EstimateResult } from "../../utils/estimator";
+import {
+  calculateEstimate,
+  type EstimateInput,
+  type EstimateResult,
+} from "../../utils/estimator";
 import {
   deleteEstimateFromHistory,
   loadEstimateHistory,
@@ -27,6 +38,7 @@ import {
   calculatorSchema,
   type CalculatorFormValues,
 } from "../../utils/schemas";
+import ResultCard, { type SaveEstimateOptions } from "./ResultCard";
 
 function parseInitialParams(searchParams: URLSearchParams): {
   defaults: Partial<CalculatorFormValues>;
@@ -61,7 +73,6 @@ function parseInitialParams(searchParams: URLSearchParams): {
     : 1;
 
   const includeContingency = rawContingency === "1";
-
   const parsedArea = rawArea ? Number(rawArea) : NaN;
   const parsedCustomRate = rawCustomRate ? Number(rawCustomRate) : NaN;
 
@@ -86,6 +97,20 @@ function parseInitialParams(searchParams: URLSearchParams): {
   };
 }
 
+function toEstimateInput(result: EstimateResult): EstimateInput {
+  return {
+    area: result.area,
+    type: result.type,
+    quality: result.quality,
+    locationTier: result.locationTier,
+    floors: result.floors,
+    includeContingency: result.includeContingency,
+    ...(result.customRatePerSqft !== undefined
+      ? { customRatePerSqft: result.customRatePerSqft }
+      : {}),
+  };
+}
+
 function CalculatorForm() {
   const [searchParams] = useSearchParams();
   const initial = useMemo(
@@ -93,12 +118,54 @@ function CalculatorForm() {
     [searchParams]
   );
 
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
   const [result, setResult] = useState<EstimateResult | null>(
     () => initial.autoResult
   );
-  const [history, setHistory] = useState<SavedEstimate[]>(() =>
+  const [localHistory, setLocalHistory] = useState<SavedEstimate[]>(() =>
     loadEstimateHistory()
   );
+
+  const projectsQuery = useQuery({
+    queryKey: ["projects"],
+    queryFn: async () => (await projectsApi.list()).projects,
+    enabled: Boolean(user),
+  });
+
+  const cloudEstimatesQuery = useQuery({
+    queryKey: ["estimates"],
+    queryFn: async () => (await estimatesApi.list()).estimates,
+    enabled: Boolean(user),
+  });
+
+  const saveCloudMutation = useMutation({
+    mutationFn: estimatesApi.create,
+    onSuccess: (res) => {
+      setResult(res.estimate.result);
+      void queryClient.invalidateQueries({ queryKey: ["estimates"] });
+      toast.success("Estimate verified and saved to your cloud account.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.message : "Failed to save estimate."
+      );
+    },
+  });
+
+  const deleteCloudMutation = useMutation({
+    mutationFn: estimatesApi.remove,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["estimates"] });
+      toast.info("Estimate removed.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.message : "Failed to delete estimate."
+      );
+    },
+  });
 
   const {
     register,
@@ -114,30 +181,41 @@ function CalculatorForm() {
     setResult(calculateEstimate(data));
   };
 
-  const handleSaveCurrent = () => {
+  const handleSaveCurrent = async (options?: SaveEstimateOptions) => {
     if (!result) return;
-    const next = saveEstimateToHistory(result);
-    setHistory(next);
+    if (user) {
+      await saveCloudMutation.mutateAsync({
+        label: options?.label,
+        projectId: options?.projectId,
+        input: toEstimateInput(result),
+      });
+      return;
+    }
+
+    const next = saveEstimateToHistory(result, options?.label);
+    setLocalHistory(next);
     toast.success("Estimate saved to browser history.");
   };
 
-  const handleLoadSaved = (saved: SavedEstimate) => {
+  const handleLoadResult = (label: string, loaded: EstimateResult) => {
     reset({
-      area: saved.result.area,
-      type: saved.result.type,
-      quality: saved.result.quality,
-      locationTier: saved.result.locationTier,
-      floors: saved.result.floors,
-      includeContingency: saved.result.includeContingency,
-      customRatePerSqft: saved.result.customRatePerSqft,
+      area: loaded.area,
+      type: loaded.type,
+      quality: loaded.quality,
+      locationTier: loaded.locationTier,
+      floors: loaded.floors,
+      includeContingency: loaded.includeContingency,
+      customRatePerSqft: loaded.customRatePerSqft,
     });
-    setResult(saved.result);
-    toast.info(`Loaded "${saved.label}"`);
+    setResult(loaded);
+    toast.info(`Loaded "${label}"`);
   };
 
-  const handleDeleteSaved = (id: string) => {
-    setHistory(deleteEstimateFromHistory(id));
+  const handleDeleteLocal = (id: string) => {
+    setLocalHistory(deleteEstimateFromHistory(id));
   };
+
+  const cloudList: EstimateRecord[] = cloudEstimatesQuery.data ?? [];
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -296,61 +374,133 @@ function CalculatorForm() {
           </button>
         </form>
 
-        {result && <ResultCard result={result} onSave={handleSaveCurrent} />}
+        {result && (
+          <ResultCard
+            result={result}
+            projects={projectsQuery.data ?? []}
+            isCloudSignedIn={Boolean(user)}
+            isSaving={saveCloudMutation.isPending}
+            onSave={handleSaveCurrent}
+          />
+        )}
       </div>
 
-      {history.length > 0 && (
-        <div className="rounded-3xl bg-white p-8 shadow-lg">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-              <BookmarkCheck size={20} className="text-orange-500" />
-              Recent Saved Estimates
-            </h2>
-            <Link
-              to="/dashboard"
-              className="text-sm font-semibold text-orange-600 hover:underline"
-            >
-              Open Dashboard →
-            </Link>
-          </div>
-
-          <div className="divide-y divide-slate-100">
-            {history.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3"
+      {user ? (
+        cloudList.length > 0 && (
+          <div className="rounded-3xl bg-white p-8 shadow-lg">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+                <Cloud size={20} className="text-orange-500" />
+                Cloud Saved Estimates
+              </h2>
+              <Link
+                to="/dashboard"
+                className="text-sm font-semibold text-orange-600 hover:underline"
               >
-                <div>
-                  <div className="font-semibold text-slate-900">
-                    {item.label}
-                  </div>
-                  <div className="text-sm text-slate-500">
-                    ₹ {item.result.totalCost.toLocaleString("en-IN")} ·{" "}
-                    {item.result.locationTier} · {item.result.duration}
-                  </div>
-                </div>
+                Manage Projects &amp; History →
+              </Link>
+            </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleLoadSaved(item)}
-                    className="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                  >
-                    Load
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${item.label}`}
-                    onClick={() => handleDeleteSaved(item.id)}
-                    className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+            <div className="divide-y divide-slate-100">
+              {cloudList.slice(0, 5).map((item) => (
+                <div
+                  key={item._id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {item.label}
+                    </div>
+                    <div className="text-sm text-slate-500">
+                      ₹ {item.result.totalCost.toLocaleString("en-IN")} ·{" "}
+                      {item.result.locationTier} · {item.result.duration}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleLoadResult(item.label, item.result)}
+                      className="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    >
+                      Load
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${item.label}`}
+                      onClick={() => deleteCloudMutation.mutate(item._id)}
+                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )
+      ) : (
+        localHistory.length > 0 && (
+          <div className="rounded-3xl bg-white p-8 shadow-lg">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
+                <BookmarkCheck size={20} className="text-orange-500" />
+                Recent Saved Estimates (Browser)
+              </h2>
+              <div className="flex items-center gap-4 text-sm">
+                <Link
+                  to="/login"
+                  className="font-semibold text-slate-700 hover:text-orange-600"
+                >
+                  Sign in for cloud sync
+                </Link>
+                <Link
+                  to="/dashboard"
+                  className="font-semibold text-orange-600 hover:underline"
+                >
+                  Open Dashboard →
+                </Link>
+              </div>
+            </div>
+
+            <div className="divide-y divide-slate-100">
+              {localHistory.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div>
+                    <div className="font-semibold text-slate-900">
+                      {item.label}
+                    </div>
+                    <div className="text-sm text-slate-500">
+                      ₹ {item.result.totalCost.toLocaleString("en-IN")} ·{" "}
+                      {item.result.locationTier} · {item.result.duration}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleLoadResult(item.label, item.result)}
+                      className="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    >
+                      Load
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${item.label}`}
+                      onClick={() => handleDeleteLocal(item.id)}
+                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
       )}
     </div>
   );
