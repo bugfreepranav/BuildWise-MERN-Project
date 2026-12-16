@@ -5,6 +5,8 @@ import ResultCard from "./ResultCard";
 import {
   CONSTRUCTION_TYPES,
   FLOOR_OPTIONS,
+  LOCATION_TIERS,
+  LOCATION_TIER_CONFIG,
   QUALITY_TYPES,
 } from "../../utils/constants";
 import { calculateEstimate, type EstimateResult } from "../../utils/estimator";
@@ -25,7 +27,9 @@ function CalculatorForm() {
     defaultValues: {
       type: "Residential",
       quality: "Standard",
+      locationTier: "Tier 2 (City)",
       floors: 1,
+      includeContingency: false,
     },
   });
 
@@ -34,23 +38,29 @@ function CalculatorForm() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl rounded-3xl bg-white p-10 shadow-xl">
-      <h1 className="mb-10 text-center text-4xl font-bold text-slate-900">
-        Construction Cost Calculator
-      </h1>
+    <div className="mx-auto max-w-5xl rounded-3xl bg-white p-8 shadow-xl md:p-10">
+      <div className="mb-10 text-center">
+        <h1 className="text-4xl font-bold text-slate-900">
+          Construction Cost Calculator
+        </h1>
+        <p className="mt-3 text-slate-600">
+          Preliminary BOQ material estimate, cost split, and tier comparison
+          using indicative Indian market rates.
+        </p>
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="grid gap-6 md:grid-cols-2">
           <div>
             <label htmlFor="calc-area" className="mb-2 block font-semibold">
-              Area (sq.ft)
+              Plot / Floor Built-up Area (sq.ft)
             </label>
             <input
               id="calc-area"
               type="number"
               min="1"
               step="any"
-              placeholder="Enter Area"
+              placeholder="e.g. 1500"
               {...register("area", { valueAsNumber: true })}
               className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
             />
@@ -96,6 +106,23 @@ function CalculatorForm() {
           </div>
 
           <div>
+            <label htmlFor="calc-location" className="mb-2 block font-semibold">
+              Location Tier
+            </label>
+            <select
+              id="calc-location"
+              {...register("locationTier")}
+              className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+            >
+              {LOCATION_TIERS.map((tier) => (
+                <option key={tier} value={tier}>
+                  {LOCATION_TIER_CONFIG[tier].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
             <label htmlFor="calc-floors" className="mb-2 block font-semibold">
               Number of Floors
             </label>
@@ -111,13 +138,51 @@ function CalculatorForm() {
               ))}
             </select>
           </div>
+
+          <div>
+            <label htmlFor="calc-rate" className="mb-2 block font-semibold">
+              Custom Rate Override (₹/sq.ft, Optional)
+            </label>
+            <input
+              id="calc-rate"
+              type="number"
+              min="500"
+              max="50000"
+              step="any"
+              placeholder="Leave blank for indicative rate"
+              {...register("customRatePerSqft", {
+                setValueAs: (v: string) => (v === "" ? undefined : Number(v)),
+              })}
+              className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+            />
+            {errors.customRatePerSqft && (
+              <p role="alert" className="mt-2 text-sm text-red-600">
+                {errors.customRatePerSqft.message}
+              </p>
+            )}
+          </div>
         </div>
+
+        <label
+          htmlFor="calc-contingency"
+          className="mt-6 flex cursor-pointer items-center gap-3 rounded-xl bg-slate-50 p-4 text-slate-700"
+        >
+          <input
+            id="calc-contingency"
+            type="checkbox"
+            {...register("includeContingency")}
+            className="h-5 w-5 accent-orange-500"
+          />
+          <span className="font-medium">
+            Include 5% Contingency &amp; Approvals Buffer
+          </span>
+        </label>
 
         <button
           type="submit"
-          className="mt-10 w-full cursor-pointer rounded-xl bg-orange-500 p-4 text-lg font-bold text-white transition hover:bg-orange-600"
+          className="mt-8 w-full cursor-pointer rounded-xl bg-orange-500 p-4 text-lg font-bold text-white transition hover:bg-orange-600"
         >
-          Calculate Cost
+          Calculate Estimate
         </button>
       </form>
 

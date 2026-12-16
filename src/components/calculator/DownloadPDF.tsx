@@ -1,73 +1,191 @@
+import type { RefObject } from "react";
+import type { Chart as ChartJS } from "chart.js";
 import { toast } from "react-toastify";
 import type { EstimateResult } from "../../utils/estimator";
 
 interface DownloadPDFProps {
   result: EstimateResult;
+  pieChartRef: RefObject<ChartJS<"pie"> | undefined>;
+  barChartRef: RefObject<ChartJS<"bar"> | undefined>;
 }
 
-function DownloadPDF({ result }: DownloadPDFProps) {
+function formatRs(amount: number): string {
+  return `Rs. ${amount.toLocaleString("en-IN")}`;
+}
+
+function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
   const generatePDF = async () => {
-    const { default: jsPDF } = await import("jspdf");
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
+
     const doc = new jsPDF();
+    const docWithTable = doc as unknown as {
+      lastAutoTable?: { finalY?: number };
+    };
 
+    // Header Banner
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 210, 34, "F");
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(22);
-    doc.text("BUILDWISE", 20, 20);
-
-    doc.setFontSize(16);
-    doc.text("Construction Cost Estimate", 20, 32);
-
-    doc.line(20, 38, 190, 38);
+    doc.setFontSize(20);
+    doc.setTextColor(249, 115, 22);
+    doc.text("BUILDWISE", 14, 15);
 
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(12);
-
-    doc.text(`Area: ${result.area} sq.ft`, 20, 50);
-    doc.text(`Construction Type: ${result.type}`, 20, 60);
-    doc.text(`Material Quality: ${result.quality}`, 20, 70);
-    doc.text(`Floors: ${result.floors}`, 20, 80);
-    doc.text(`Estimated Duration: ${result.duration}`, 20, 90);
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(22);
-    doc.setTextColor(0, 128, 0);
+    doc.setFontSize(11);
+    doc.setTextColor(255, 255, 255);
+    doc.text("Preliminary Construction Cost & BOQ Estimate", 14, 24);
+    doc.setFontSize(9);
     doc.text(
-      `Estimated Cost: Rs.${result.totalCost.toLocaleString("en-IN")}`,
-      20,
-      110
+      `Generated: ${new Date().toLocaleDateString("en-IN")}`,
+      196,
+      24,
+      { align: "right" }
     );
-    doc.setTextColor(0, 0, 0);
 
-    doc.line(20, 118, 190, 118);
-
-    doc.setFontSize(15);
-    doc.text("Material Estimation", 20, 130);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(12);
-
-    doc.text(`Cement : ${result.materials.cement} Bags`, 20, 145);
-    doc.text(`Steel : ${result.materials.steel} Kg`, 20, 155);
-    doc.text(`Bricks : ${result.materials.bricks}`, 20, 165);
-    doc.text(`Sand : ${result.materials.sand} cu.ft`, 20, 175);
-    doc.text(`Aggregate : ${result.materials.aggregate} cu.ft`, 20, 185);
-
-    doc.line(20, 195, 190, 195);
-
-    doc.setFontSize(12);
+    // Total Highlight
+    doc.setTextColor(22, 163, 74);
     doc.setFont("helvetica", "bold");
-    doc.text("BUILDWISE", 20, 210);
-
+    doc.setFontSize(18);
+    doc.text(
+      `Estimated Total: ${formatRs(result.totalCost)}`,
+      14,
+      46
+    );
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-
-    doc.text("Construction Cost Estimation System", 20, 218);
-    doc.text(`Generated on: ${new Date().toLocaleDateString("en-IN")}`, 20, 226);
+    doc.setTextColor(71, 85, 105);
     doc.text(
-      "This estimate is approximate and may vary based on location, labour charges and market rates.",
-      20,
-      236,
-      { maxWidth: 170 }
+      `Effective Rate: ${formatRs(result.effectiveRatePerSqft)} / sq.ft (${
+        result.isCustomRate ? "Custom Override" : "Indicative Market Rate"
+      })`,
+      14,
+      53
+    );
+
+    // Project Parameters Table
+    autoTable(doc, {
+      startY: 59,
+      head: [["Parameter", "Value", "Parameter", "Value"]],
+      body: [
+        [
+          "Footprint Area",
+          `${result.area.toLocaleString("en-IN")} sq.ft`,
+          "Total Built-up",
+          `${result.totalArea.toLocaleString("en-IN")} sq.ft`,
+        ],
+        [
+          "Construction Type",
+          result.type,
+          "Material Quality",
+          result.quality,
+        ],
+        [
+          "Location Tier",
+          result.locationTier,
+          "Floors / Duration",
+          `${result.floors} | ${result.duration}`,
+        ],
+      ],
+      theme: "grid",
+      headStyles: { fillColor: [249, 115, 22], textColor: 255 },
+      styles: { fontSize: 9, cellPadding: 2.5 },
+    });
+
+    // Cost Breakdown Table
+    const costRows: string[][] = [
+      ["Materials", formatRs(result.costBreakdown.materials)],
+      ["Labour", formatRs(result.costBreakdown.labour)],
+      ["Finishing", formatRs(result.costBreakdown.finishing)],
+      ["MEP & Miscellaneous", formatRs(result.costBreakdown.mepAndMisc)],
+    ];
+    if (result.costBreakdown.contingency > 0) {
+      costRows.push([
+        "Contingency & Approvals (5%)",
+        formatRs(result.costBreakdown.contingency),
+      ]);
+    }
+    costRows.push(["Grand Total", formatRs(result.totalCost)]);
+
+    autoTable(doc, {
+      startY: (docWithTable.lastAutoTable?.finalY ?? 95) + 7,
+      head: [["Cost Category", "Estimated Amount"]],
+      body: costRows,
+      theme: "striped",
+      headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+      styles: { fontSize: 9, cellPadding: 2.5 },
+      columnStyles: { 1: { halign: "right" } },
+    });
+
+    // BOQ Material Table
+    autoTable(doc, {
+      startY: (docWithTable.lastAutoTable?.finalY ?? 150) + 7,
+      head: [["Material Item", "Quantity", "Unit Rate", "Estimated Cost"]],
+      body: result.boqItems.map((item) => [
+        item.label,
+        item.quantity !== null
+          ? `${item.quantity.toLocaleString("en-IN")} ${item.unit}`
+          : item.unit,
+        item.unitRate !== null
+          ? `${formatRs(item.unitRate)} / ${item.unit}`
+          : "-",
+        formatRs(item.cost),
+      ]),
+      theme: "striped",
+      headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+      styles: { fontSize: 9, cellPadding: 2.5 },
+      columnStyles: { 3: { halign: "right" } },
+    });
+
+    // Page 2: Quality Comparison + Embedded Charts
+    doc.addPage();
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(15, 23, 42);
+    doc.text("Quality Tier Comparison & Visual Summary", 14, 18);
+
+    autoTable(doc, {
+      startY: 24,
+      head: [["Tier", "Rate / sq.ft", "Estimated Total", "Duration", "Cement", "Steel"]],
+      body: result.tierComparison.map((t) => [
+        t.quality,
+        formatRs(t.effectiveRatePerSqft),
+        formatRs(t.totalCost),
+        t.duration,
+        `${t.cementBags.toLocaleString("en-IN")} Bags`,
+        `${t.steelKg.toLocaleString("en-IN")} Kg`,
+      ]),
+      theme: "grid",
+      headStyles: { fillColor: [249, 115, 22], textColor: 255 },
+      styles: { fontSize: 9, cellPadding: 2.5 },
+    });
+
+    let chartY = (docWithTable.lastAutoTable?.finalY ?? 65) + 10;
+    const pieImg = pieChartRef.current?.toBase64Image();
+    const barImg = barChartRef.current?.toBase64Image();
+
+    if (pieImg) {
+      doc.setFontSize(11);
+      doc.text("Cost Distribution", 14, chartY);
+      doc.addImage(pieImg, "PNG", 14, chartY + 4, 82, 82);
+    }
+    if (barImg) {
+      doc.setFontSize(11);
+      doc.text("Material Cost Breakdown", 104, chartY);
+      doc.addImage(barImg, "PNG", 104, chartY + 12, 92, 62);
+    }
+    chartY += 96;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      "Disclaimer: This preliminary estimate uses indicative baseline market rates and standard structural thumb-rules. Actual costs vary by site soil conditions, architectural complexity, contractor rates, and local material pricing.",
+      14,
+      Math.min(chartY + 8, 272),
+      { maxWidth: 182 }
     );
 
     doc.save("BuildWise-Estimate.pdf");
@@ -75,13 +193,13 @@ function DownloadPDF({ result }: DownloadPDFProps) {
   };
 
   return (
-    <div className="mt-10 text-center">
+    <div className="pt-2 text-center">
       <button
         type="button"
         onClick={generatePDF}
         className="cursor-pointer rounded-xl bg-orange-500 px-8 py-4 font-semibold text-white transition hover:bg-orange-600"
       >
-        📄 Download Estimate PDF
+        📄 Download Proposal PDF
       </button>
     </div>
   );
