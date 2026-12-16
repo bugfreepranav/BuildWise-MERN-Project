@@ -9,8 +9,8 @@ const Projects = lazy(() => import("../pages/Projects"));
 const Gallery = lazy(() => import("../pages/Gallery"));
 const Calculator = lazy(() => import("../pages/Calculator"));
 const Contact = lazy(() => import("../pages/Contact"));
-const Login = lazy(() => import("../pages/Login"));
 const Dashboard = lazy(() => import("../pages/Dashboard"));
+const Login = lazy(() => import("../pages/Login"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 
 function RouteFallback() {
@@ -33,11 +33,10 @@ function AppRoutes() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/calculator" element={<Calculator />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/dashboard" element={<Dashboard />} />
         </Route>
 
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

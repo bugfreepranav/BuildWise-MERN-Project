@@ -193,15 +193,13 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
   };
 
   return (
-    <div className="pt-2 text-center">
-      <button
-        type="button"
-        onClick={generatePDF}
-        className="cursor-pointer rounded-xl bg-orange-500 px-8 py-4 font-semibold text-white transition hover:bg-orange-600"
-      >
-        📄 Download Proposal PDF
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={generatePDF}
+      className="cursor-pointer rounded-xl bg-orange-500 px-8 py-4 font-semibold text-white transition hover:bg-orange-600"
+    >
+      📄 Download Proposal PDF
+    </button>
   );
 }
 

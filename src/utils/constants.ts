@@ -4,12 +4,21 @@ import service3 from "../assets/images/service3.webp";
 import project1 from "../assets/images/project1.webp";
 import project2 from "../assets/images/project2.webp";
 import project3 from "../assets/images/project3.webp";
+import heroImg from "../assets/images/hero.webp";
+import type {
+  ConstructionType,
+  FloorCount,
+  QualityType,
+} from "../../shared/domain.js";
+
+export * from "../../shared/domain.js";
 
 export const COMPANY = {
   name: "BuildWise",
   tagline: "Building Dreams Into Reality",
   phone: "+91 98765 43210",
   email: "info@buildwise.com",
+  location: "Ranchi, Jharkhand · Pan-India Planning",
 } as const;
 
 export interface NavLinkItem {
@@ -22,6 +31,7 @@ export const NAV_LINKS: readonly NavLinkItem[] = [
   { name: "About", path: "/about" },
   { name: "Services", path: "/services" },
   { name: "Projects", path: "/projects" },
+  { name: "Gallery", path: "/gallery" },
   { name: "Calculator", path: "/calculator" },
   { name: "Contact", path: "/contact" },
 ];
@@ -54,6 +64,9 @@ export interface ServiceItem {
   title: string;
   description: string;
   image: string;
+  startingRate: string;
+  calculatorType: ConstructionType;
+  deliverables: readonly string[];
 }
 
 export const SERVICES: readonly ServiceItem[] = [
@@ -62,18 +75,39 @@ export const SERVICES: readonly ServiceItem[] = [
     description:
       "Modern homes designed with premium materials, smart planning and exceptional craftsmanship.",
     image: service1,
+    startingRate: "From ₹1,800 / sq.ft",
+    calculatorType: "Residential",
+    deliverables: [
+      "Architectural & structural RCC design",
+      "Grey structure & brick masonry",
+      "Plumbing, electrical & waterproofing",
+    ],
   },
   {
     title: "Commercial Construction",
     description:
       "Office buildings, retail spaces and commercial complexes delivered on time and within budget.",
     image: service2,
+    startingRate: "From ₹2,250 / sq.ft",
+    calculatorType: "Commercial",
+    deliverables: [
+      "Heavy-load structural engineering",
+      "HVAC, fire-safety & MEP rough-ins",
+      "Facade glazing & lobby finishes",
+    ],
   },
   {
     title: "Interior Design",
     description:
       "Elegant interior solutions that combine aesthetics, comfort and functionality.",
     image: service3,
+    startingRate: "Custom Turnkey Packages",
+    calculatorType: "Villa / Duplex",
+    deliverables: [
+      "3D space planning & false ceilings",
+      "Modular kitchen & custom wardrobes",
+      "Lighting, flooring & premium finishes",
+    ],
   },
 ];
 
@@ -86,177 +120,124 @@ export const WHY_CHOOSE_US_FEATURES: readonly string[] = [
   "Customer Satisfaction Guaranteed",
 ];
 
+export type ProjectCategory =
+  | "Residential"
+  | "Villa / Duplex"
+  | "Commercial"
+  | "Interior";
+
+export const PROJECT_CATEGORIES: readonly ("All" | ProjectCategory)[] = [
+  "All",
+  "Residential",
+  "Villa / Duplex",
+  "Commercial",
+  "Interior",
+];
+
 export interface ProjectItem {
+  id: string;
   title: string;
+  category: ProjectCategory;
   location: string;
   description: string;
   image: string;
+  areaSqft: number;
+  floors: FloorCount;
+  duration: string;
+  budgetDisplay: string;
+  quality: QualityType;
+  calculatorType: ConstructionType;
 }
 
 export const PROJECTS: readonly ProjectItem[] = [
   {
-    title: "Luxury Villa",
+    id: "ranchi-luxury-villa",
+    title: "Kanke Modern Duplex Villa",
+    category: "Villa / Duplex",
     location: "Ranchi, Jharkhand",
     description:
-      "A modern luxury villa built with premium materials, spacious interiors and elegant architecture.",
+      "A contemporary 2-storey duplex villa with reinforced RCC framing, terrace deck, and thermal glazing.",
     image: project1,
+    areaSqft: 1800,
+    floors: 2,
+    duration: "12 - 18 Months",
+    budgetDisplay: "₹86.5L+",
+    quality: "Standard",
+    calculatorType: "Villa / Duplex",
   },
   {
-    title: "Commercial Complex",
+    id: "jamshedpur-commercial-hub",
+    title: "Bistupur Commercial Plaza",
+    category: "Commercial",
     location: "Jamshedpur, Jharkhand",
     description:
-      "Multi-storey commercial building featuring office spaces, retail outlets and modern infrastructure.",
+      "Four-storey commercial complex engineered for retail showrooms, office suites, and basement parking.",
     image: project2,
+    areaSqft: 2400,
+    floors: 4,
+    duration: "18 - 24 Months",
+    budgetDisplay: "₹2.56Cr+",
+    quality: "Standard",
+    calculatorType: "Commercial",
   },
   {
-    title: "Apartment Residency",
+    id: "bokaro-apartment-residency",
+    title: "Sector-4 Apartment Residency",
+    category: "Residential",
     location: "Bokaro, Jharkhand",
     description:
-      "Premium residential apartments designed with comfort, safety and contemporary living in mind.",
+      "Multi-family residential floors built with earthquake-resistant steel reinforcement and solar prep.",
     image: project3,
+    areaSqft: 2000,
+    floors: 3,
+    duration: "12 - 18 Months",
+    budgetDisplay: "₹1.28Cr+",
+    quality: "Standard",
+    calculatorType: "Residential",
+  },
+  {
+    id: "morabadi-residence",
+    title: "Morabadi Courtyard Home",
+    category: "Residential",
+    location: "Ranchi, Jharkhand",
+    description:
+      "Single-floor family residence optimizing natural cross-ventilation and durable vitrified finishes.",
+    image: heroImg,
+    areaSqft: 1400,
+    floors: 1,
+    duration: "8 - 12 Months",
+    budgetDisplay: "₹30.8L+",
+    quality: "Standard",
+    calculatorType: "Residential",
+  },
+  {
+    id: "doranda-office-fitout",
+    title: "Doranda Executive Hub",
+    category: "Commercial",
+    location: "Ranchi, Jharkhand",
+    description:
+      "Modern workspace development featuring acoustic partitioning, UPS power distribution, and lift core.",
+    image: service2,
+    areaSqft: 1600,
+    floors: 2,
+    duration: "12 - 18 Months",
+    budgetDisplay: "₹1.09Cr+",
+    quality: "Premium",
+    calculatorType: "Commercial",
+  },
+  {
+    id: "harmu-turnkey-interior",
+    title: "Harmu Penthouse Interiors",
+    category: "Interior",
+    location: "Ranchi, Jharkhand",
+    description:
+      "Turnkey interior fit-out with veneer paneling, warm cove lighting, and custom stone countertops.",
+    image: service3,
+    areaSqft: 1500,
+    floors: 1,
+    duration: "6 - 8 Months",
+    budgetDisplay: "₹47.0L+",
+    quality: "Premium",
+    calculatorType: "Villa / Duplex",
   },
 ];
-
-export const CONSTRUCTION_TYPES = [
-  "Residential",
-  "Villa / Duplex",
-  "Commercial",
-] as const;
-export type ConstructionType = (typeof CONSTRUCTION_TYPES)[number];
-
-export const QUALITY_TYPES = ["Basic", "Standard", "Premium"] as const;
-export type QualityType = (typeof QUALITY_TYPES)[number];
-
-export const LOCATION_TIERS = [
-  "Tier 1 (Metro)",
-  "Tier 2 (City)",
-  "Tier 3 (Town)",
-] as const;
-export type LocationTier = (typeof LOCATION_TIERS)[number];
-
-export const LOCATION_TIER_CONFIG: Record<
-  LocationTier,
-  { label: string; multiplier: number }
-> = {
-  "Tier 1 (Metro)": {
-    label: "Tier 1 — Metro (Delhi, Mumbai, Bengaluru)",
-    multiplier: 1.18,
-  },
-  "Tier 2 (City)": {
-    label: "Tier 2 — City (Ranchi, Jamshedpur, Jaipur)",
-    multiplier: 1.0,
-  },
-  "Tier 3 (Town)": {
-    label: "Tier 3 — Town / Semi-Urban",
-    multiplier: 0.9,
-  },
-};
-
-export const FLOOR_OPTIONS = [1, 2, 3, 4, 5] as const;
-export type FloorCount = (typeof FLOOR_OPTIONS)[number];
-
-export const COST_PER_SQFT: Record<QualityType, number> = {
-  Basic: 1800,
-  Standard: 2200,
-  Premium: 2800,
-};
-
-export const FLOOR_MULTIPLIER: Record<FloorCount, number> = {
-  1: 1,
-  2: 1.95,
-  3: 2.9,
-  4: 3.88,
-  5: 4.88,
-};
-
-export interface ConstructionTypeConfig {
-  rateMultiplier: number;
-  durationFactor: number;
-  materialFactors: {
-    cement: number;
-    steel: number;
-    bricks: number;
-    sand: number;
-    aggregate: number;
-  };
-  costShares: {
-    materials: number;
-    labour: number;
-    finishing: number;
-    mepAndMisc: number;
-  };
-}
-
-export const CONSTRUCTION_TYPE_CONFIG: Record<
-  ConstructionType,
-  ConstructionTypeConfig
-> = {
-  Residential: {
-    rateMultiplier: 1.0,
-    durationFactor: 1.0,
-    materialFactors: {
-      cement: 0.4,
-      steel: 4.0,
-      bricks: 8,
-      sand: 1.8,
-      aggregate: 1.5,
-    },
-    costShares: {
-      materials: 0.55,
-      labour: 0.25,
-      finishing: 0.15,
-      mepAndMisc: 0.05,
-    },
-  },
-  "Villa / Duplex": {
-    rateMultiplier: 1.12,
-    durationFactor: 1.1,
-    materialFactors: {
-      cement: 0.42,
-      steel: 4.3,
-      bricks: 8.5,
-      sand: 1.9,
-      aggregate: 1.6,
-    },
-    costShares: {
-      materials: 0.52,
-      labour: 0.23,
-      finishing: 0.19,
-      mepAndMisc: 0.06,
-    },
-  },
-  Commercial: {
-    rateMultiplier: 1.25,
-    durationFactor: 1.2,
-    materialFactors: {
-      cement: 0.48,
-      steel: 5.2,
-      bricks: 9,
-      sand: 2.1,
-      aggregate: 1.8,
-    },
-    costShares: {
-      materials: 0.5,
-      labour: 0.22,
-      finishing: 0.16,
-      mepAndMisc: 0.12,
-    },
-  },
-};
-
-export const MATERIAL_BASE_RATES: Record<
-  QualityType,
-  {
-    cement: number;
-    steel: number;
-    bricks: number;
-    sand: number;
-    aggregate: number;
-  }
-> = {
-  Basic: { cement: 390, steel: 65, bricks: 8, sand: 52, aggregate: 42 },
-  Standard: { cement: 420, steel: 70, bricks: 9, sand: 60, aggregate: 48 },
-  Premium: { cement: 460, steel: 76, bricks: 11, sand: 70, aggregate: 56 },
-};
-
-export const CONTINGENCY_RATE = 0.05;

@@ -1,8 +1,14 @@
 import { motion } from "framer-motion";
+import { ArrowRight, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SERVICES } from "../../utils/constants";
+import { buildCalculatorUrl } from "../../utils/history";
 
-function ServicesPreview() {
+interface ServicesPreviewProps {
+  detailed?: boolean;
+}
+
+function ServicesPreview({ detailed = false }: ServicesPreviewProps) {
   return (
     <section className="bg-slate-50 py-20">
       <div className="mx-auto max-w-6xl px-6">
@@ -34,6 +40,10 @@ function ServicesPreview() {
               />
 
               <div className="flex flex-1 flex-col p-7">
+                <span className="mb-3 inline-block self-start rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-600">
+                  {service.startingRate}
+                </span>
+
                 <h3 className="mb-3 text-2xl font-bold text-slate-900">
                   {service.title}
                 </h3>
@@ -42,11 +52,30 @@ function ServicesPreview() {
                   {service.description}
                 </p>
 
+                {detailed && (
+                  <ul className="mb-6 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
+                    {service.deliverables.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <Check
+                          size={16}
+                          className="mt-0.5 shrink-0 text-orange-500"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 <Link
-                  to="/services"
-                  className="mt-auto inline-block self-start rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-600"
+                  to={
+                    detailed
+                      ? buildCalculatorUrl({ type: service.calculatorType })
+                      : "/services"
+                  }
+                  className="mt-auto inline-flex items-center gap-2 self-start rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-600"
                 >
-                  Learn More
+                  {detailed ? "Estimate Cost" : "Learn More"}
+                  <ArrowRight size={16} />
                 </Link>
               </div>
             </motion.div>
