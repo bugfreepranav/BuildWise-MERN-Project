@@ -82,7 +82,7 @@ projectsRouter.patch(
       const project = await ProjectModel.findOneAndUpdate(
         { _id: id, owner: userId },
         { $set: req.body },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       ).lean();
 
       if (!project) {

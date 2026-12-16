@@ -1,191 +1,153 @@
-# 🏗️ BuildWise – Construction Cost Estimation System
+# BuildWise — Construction Cost Estimation & Project Planning (MERN)
 
-![React](https://img.shields.io/badge/React-19-blue?logo=react)
-![Node.js](https://img.shields.io/badge/Node.js-Green?logo=node.js)
-![Express.js](https://img.shields.io/badge/Express.js-Backend-black)
-![MongoDB](https://img.shields.io/badge/MongoDB-Database-green?logo=mongodb)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-UI-38BDF8?logo=tailwindcss)
-![Chart.js](https://img.shields.io/badge/Chart.js-Data%20Visualization-FF6384)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+**Live Frontend:** https://build-wise-mern-project.vercel.app/
 
-A modern **Construction Cost Estimation System** built using the **MERN Stack**. The application allows users to estimate construction costs, calculate material requirements, visualize project costs through interactive charts, and generate downloadable PDF reports.
+BuildWise is a full-stack TypeScript **MERN** web application for estimating residential, villa/duplex, and commercial construction costs, generating itemized Bills of Quantities (BOQ), comparing quality tiers, exporting multi-page PDF proposals, and managing cloud-synced construction projects.
 
 ---
 
-# 📖 Overview
+## Key Features
 
-BuildWise is designed to simplify the preliminary planning process of residential and commercial construction projects. Users can enter project details such as built-up area, construction type, material quality, and number of floors to instantly receive estimated construction costs along with material requirements.
-
-The application also presents data through interactive charts and provides downloadable PDF reports for easy sharing and documentation.
-
----
-
-# ✨ Features
-
-- 🏠 Modern Responsive Landing Page
-- 📊 Dynamic Construction Cost Calculator
-- 🧱 Material Requirement Estimation
-- 📈 Interactive Pie Chart
-- 📉 Interactive Bar Chart
-- 📄 PDF Report Generation
-- 📱 Responsive Design
-- 🎨 Smooth Animations using Framer Motion
-- ⚡ Fast Performance with Vite
+- **Instant Hero Quick Preview & Full BOQ Calculator (`/calculator`)**
+  - Estimates total construction cost, duration, and material quantities (`Cement`, `Steel`, `Bricks`, `Sand`, `Aggregate`, plus Plumbing/Electrical & Hardware) based on built-up area, construction type (`Residential`, `Villa / Duplex`, `Commercial`), material quality (`Basic`, `Standard`, `Premium`), city tier (`Tier 1`, `Tier 2`, `Tier 3`), floors (`1–5`), optional 5% contingency buffer, and optional custom rate override.
+  - Reconciles itemized material costs directly with the Cost Distribution Pie Chart and ₹-scaled Material Cost Bar Chart (`Chart.js`).
+  - Compares `Basic`, `Standard`, and `Premium` tiers side-by-side.
+- **Proposal PDF Export (`jsPDF` + `jspdf-autotable`)**
+  - Generates a 2-page branded proposal PDF including project parameters, cost summary, itemized BOQ table, tier comparison, embedded Pie & Bar charts, and rate-assumption disclaimers.
+- **Portfolio & Interactive Gallery (`/projects`, `/gallery`, `/services`, `/about`)**
+  - Category-filterable project portfolio, deliverables breakdowns, accessible lightbox modal (`Escape`, arrow navigation), and 1-click **"Estimate Similar"** URL prefill into `/calculator`.
+- **Cloud Workspace & Offline Guest Fallback (`/login`, `/dashboard`, `/contact`)**
+  - When connected to the Express + MongoDB backend, users can register/sign in with HTTP-only JWT cookies, manage named projects, save server-verified estimates, sync local browser drafts to MongoDB, compare saved estimate budgets, and submit persisted inquiries on `/contact`.
+  - When unauthenticated or used standalone without a backend, `/calculator` and `/dashboard` fall back seamlessly to `localStorage` estimate history.
 
 ---
 
-# 🛠️ Tech Stack
+## Tech Stack
 
-## Frontend
-
-- React.js
-- Tailwind CSS
-- React Router DOM
-- Chart.js
-- Framer Motion
-- jsPDF
-
-## Backend
-
-- Node.js
-- Express.js
-- MongoDB
-
-## Development Tools
-
-- Vite
-- VS Code
-- Git
-- GitHub
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router v7, TanStack Query, React Hook Form + Zod, Chart.js (`react-chartjs-2`), `jsPDF` + `jspdf-autotable`, Framer Motion, React Toastify, Lucide React
+- **Backend:** Node.js, Express 5, TypeScript, Mongoose 9 (MongoDB), JWT (HTTP-only cookies), `bcryptjs`, Helmet, CORS, Express Rate Limit, `esbuild`
+- **Shared Core:** `shared/` (`domain.ts`, `estimator.ts`, `schemas.ts`) shared between browser and API
+- **Testing & CI:** Vitest, Supertest, `mongodb-memory-server`, Playwright, GitHub Actions (`.github/workflows/ci.yml`)
 
 ---
 
+## Repository Structure
 
-
-
-# 📂 Project Structure
-
-```
-BuildWise
-│
-├── public
-├── src
-│   ├── assets
-│   ├── components
-│   ├── pages
-│   ├── layouts
-│   ├── routes
-│   ├── services
-│   ├── hooks
-│   ├── context
-│   ├── utils
-│   ├── data
-│   ├── styles
-│   ├── App.jsx
-│   └── main.jsx
-│
-├── package.json
-├── vite.config.js
-└── README.md
+```text
+Buildwise/
+├── .github/workflows/ci.yml   # Client + Playwright E2E + Server API CI pipeline
+├── e2e/smoke.spec.ts          # Playwright browser smoke suite
+├── public/                    # Static favicon
+├── shared/                    # Shared TypeScript constants, Zod schemas & BOQ estimator
+├── src/                       # React + TypeScript frontend
+│   ├── assets/images/         # Optimized WebP architectural imagery
+│   ├── components/            # calculator/, common/, home/
+│   ├── context/               # AuthContext
+│   ├── layouts/               # MainLayout
+│   ├── pages/                 # Home, About, Services, Projects, Gallery, Calculator, Contact, Dashboard, Login, NotFound
+│   ├── routes/                # Lazy-loaded AppRoutes
+│   ├── services/              # Typed fetch client & API endpoints
+│   └── utils/                 # Constants, localStorage history, re-exports & unit tests
+├── server/                    # Express + TypeScript + Mongoose backend
+│   ├── src/
+│   │   ├── config/            # Environment validation & MongoDB connection
+│   │   ├── middleware/        # HTTP-only JWT auth, Zod validation, centralized error handler
+│   │   ├── models/            # User, Project, Estimate, Inquiry Mongoose schemas
+│   │   ├── routes/            # /api/auth, /api/projects, /api/estimates, /api/inquiries
+│   │   └── __tests__/         # Supertest + mongodb-memory-server integration tests
+│   └── .env.example
+├── .env.example               # Frontend optional VITE_API_URL template
+├── render.yaml                # Render deployment blueprint for server/
+└── vercel.json                # Vercel SPA rewrites (excluding /api/*)
 ```
 
 ---
 
-# ⚙️ Installation
+## Local Development
 
-Clone the repository
+### 1. Clone & Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/BuildWise-Construction-Cost-Estimation-System.git
+git clone https://github.com/bugfreepranav/BuildWise-MERN-Project.git
+cd BuildWise-MERN-Project
+
+# Frontend dependencies
+npm ci
+
+# Backend dependencies
+npm --prefix server ci
 ```
 
-Go to the project folder
+### 2. Configure Environment Variables
+
+Copy `server/.env.example` to `server/.env` and set your MongoDB URI and JWT secret:
 
 ```bash
-cd BuildWise-Construction-Cost-Estimation-System
+NODE_ENV=development
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/buildwise
+JWT_SECRET=replace-with-at-least-32-random-characters-in-production
+CLIENT_ORIGIN=http://localhost:5173
+COOKIE_NAME=buildwise_token
 ```
 
-Install dependencies
+In local development, Vite proxies `/api/*` requests to `http://localhost:5000` automatically (configured in `vite.config.js`), so `.env` at the repository root is optional.
+
+### 3. Run Development Servers
 
 ```bash
-npm install
-```
+# Terminal 1: Start Express API (port 5000)
+npm --prefix server run dev
 
-Run the development server
-
-```bash
+# Terminal 2: Start Vite frontend (port 5173)
 npm run dev
 ```
 
-Build the project
+---
+
+## Verification Scripts
 
 ```bash
+# Frontend checks
+npm run typecheck
+npm run lint
+npm test
 npm run build
+npm run test:e2e
+
+# Backend checks (uses mongodb-memory-server; no external DB required)
+npm --prefix server run typecheck
+npm --prefix server run lint
+npm --prefix server test
+npm --prefix server run build
 ```
 
 ---
 
-# 💡 How It Works
+## API Endpoints (`server/`)
 
-1. Enter the construction area.
-2. Select the construction type.
-3. Choose material quality.
-4. Enter the number of floors.
-5. Click **Calculate**.
-6. View estimated construction cost.
-7. Check material requirements.
-8. Analyze interactive charts.
-9. Download the project report as a PDF.
-
----
-
-# 🚀 Future Enhancements
-
-- 🔐 User Authentication
-- 💾 Save Estimate History
-- ☁️ Cloud Database Integration
-- 📧 Email PDF Reports
-- 🤖 AI-Based Cost Prediction
-- 📍 Google Maps Integration
-- 📊 Admin Dashboard
-- 📱 Progressive Web App (PWA)
+| Method & Path | Auth | Description |
+|---|---|---|
+| `GET /api/health` | Public | API & MongoDB connection health status |
+| `POST /api/auth/register` | Public | Register user & set HTTP-only JWT cookie |
+| `POST /api/auth/login` | Public | Authenticate user & set HTTP-only JWT cookie |
+| `POST /api/auth/logout` | Public | Clear authentication cookie |
+| `GET /api/auth/me` | Cookie | Return currently authenticated user |
+| `GET / POST /api/projects` | Cookie | List or create owner-scoped projects |
+| `GET / PATCH / DELETE /api/projects/:id` | Cookie | Read, update, or delete owned project (preserves estimates) |
+| `GET / POST /api/estimates` | Cookie | List or create server-recomputed BOQ estimates |
+| `GET / DELETE /api/estimates/:id` | Cookie | Read or delete an owned estimate |
+| `POST /api/inquiries` | Public | Validate and persist a contact inquiry |
 
 ---
 
-# 🎯 Learning Outcomes
+## Deployment
 
-This project helped strengthen practical skills in:
-
-- Component-Based Development
-- React Router
-- State Management
-- Form Handling
-- Responsive UI Design
-- Data Visualization
-- PDF Generation
-- Debugging
-- MERN Stack Development
+- **Frontend (Vercel):** Deployed directly from repository root (`npm run build` -> `dist/`). Set `VITE_API_URL` in Vercel Project Settings to your hosted API origin (e.g., `https://buildwise-api.onrender.com`) to enable cloud login/persistence in production.
+- **Backend (Render + MongoDB Atlas):** Use `render.yaml` (`rootDir: server`, `npm ci && npm run build` -> `npm start`) and configure `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_ORIGIN=https://build-wise-mern-project.vercel.app`.
 
 ---
 
-# 🤝 Contributing
+## License
 
-Contributions are welcome.
-
-Feel free to fork the repository and submit pull requests for improvements or new features.
-
----
-
-# 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-# 👨‍💻 Author
-
-Developed as part of an internship project at **MECON Limited, Ranchi**.
-
----
-
-⭐ If you found this project useful, consider giving it a star!
+MIT License.

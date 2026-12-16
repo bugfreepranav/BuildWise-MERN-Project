@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+
+test("home quick preview prefills calculator and computes differentiated estimates", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/BuildWise/);
+  await expect(page.getByText("₹ 64,35,000")).toBeVisible();
+
+  await page.locator("#hero-type").selectOption("Commercial");
+  await expect(page.getByText("₹ 80,43,750")).toBeVisible();
+
+  await page.getByRole("link", { name: /Full BOQ/i }).click();
+  await expect(page).toHaveURL(/\/calculator\?/);
+  await expect(page.getByText("₹ 80,43,750")).toBeVisible();
+  await expect(page.getByText("Side-by-Side Quality Tier Comparison")).toBeVisible();
+});
+
+test("calculator inline validation, projects filter, gallery lightbox, contact validation, and 404 route", async ({
+  page,
+}) => {
+  await page.goto("/calculator");
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await expect(
+    page.getByText("Please enter a valid built-up area in sq.ft.")
+  ).toBeVisible();
+
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "Commercial", exact: true }).click();
+  await expect(page.getByText("Bistupur Commercial Plaza")).toBeVisible();
+  await expect(page.getByText("Kanke Modern Duplex Villa")).toHaveCount(0);
+
+  await page.goto("/gallery");
+  await page.getByText("Kanke Modern Duplex Villa").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.goto("/contact");
+  await page.getByRole("button", { name: "Send Message" }).click();
+  await expect(
+    page.getByText("Name must be at least 2 characters.")
+  ).toBeVisible();
+
+  await page.goto("/does-not-exist");
+  await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
+});
