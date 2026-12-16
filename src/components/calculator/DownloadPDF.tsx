@@ -196,7 +196,7 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
     <button
       type="button"
       onClick={generatePDF}
-      className="cursor-pointer rounded-xl bg-orange-500 px-8 py-4 font-semibold text-white transition hover:bg-orange-600"
+      className="cursor-pointer rounded-lg bg-[#cc5b2b] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d]"
     >
       📄 Download Proposal PDF
     </button>

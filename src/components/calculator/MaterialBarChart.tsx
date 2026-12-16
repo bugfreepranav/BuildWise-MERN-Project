@@ -9,6 +9,7 @@ import {
   type ChartOptions,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import { useTheme } from "../../context/ThemeContext";
 import type { BoqItem } from "../../utils/estimator";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
@@ -19,6 +20,13 @@ interface MaterialBarChartProps {
 }
 
 function MaterialBarChart({ boqItems, chartRef }: MaterialBarChartProps) {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
+  const tickColor = isDark ? "#9e9a92" : "#6c6a64";
+  const gridColor = isDark
+    ? "rgba(250, 249, 245, 0.08)"
+    : "rgba(20, 20, 19, 0.07)";
+
   const data = {
     labels: boqItems.map((item) =>
       item.key === "otherMaterials" ? "Plumbing/Elec" : item.label
@@ -28,19 +36,21 @@ function MaterialBarChart({ boqItems, chartRef }: MaterialBarChartProps) {
         label: "Estimated Cost (₹)",
         data: boqItems.map((item) => item.cost),
         backgroundColor: [
-          "#f97316",
-          "#3b82f6",
-          "#10b981",
-          "#eab308",
-          "#8b5cf6",
-          "#64748b",
+          "#cc5b2b",
+          isDark ? "#6b665d" : "#252523",
+          "#2f6f4e",
+          "#c98a2c",
+          "#3b6e8c",
+          "#8e8b82",
         ],
-        borderRadius: 8,
+        borderRadius: 6,
       },
     ],
   };
 
   const options: ChartOptions<"bar"> = {
+    responsive: true,
+    maintainAspectRatio: false,
     animation: { duration: 350 },
     plugins: {
       legend: {
@@ -60,8 +70,14 @@ function MaterialBarChart({ boqItems, chartRef }: MaterialBarChartProps) {
       },
     },
     scales: {
+      x: {
+        ticks: { color: tickColor },
+        grid: { display: false },
+      },
       y: {
+        grid: { color: gridColor },
         ticks: {
+          color: tickColor,
           callback: (value) => {
             const num = Number(value);
             if (num >= 100_000) return `₹${(num / 100_000).toFixed(1)}L`;
@@ -74,11 +90,13 @@ function MaterialBarChart({ boqItems, chartRef }: MaterialBarChartProps) {
   };
 
   return (
-    <div className="rounded-2xl bg-white p-6 shadow-lg">
-      <h3 className="mb-6 text-xl font-bold text-slate-900">
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-bw-border bg-bw-surface p-4 sm:p-6">
+      <h3 className="mb-5 text-lg font-semibold text-bw-ink">
         Material Cost Breakdown (₹)
       </h3>
-      <Bar ref={chartRef} data={data} options={options} />
+      <div className="relative h-60 w-full sm:h-64">
+        <Bar ref={chartRef} data={data} options={options} />
+      </div>
     </div>
   );
 }

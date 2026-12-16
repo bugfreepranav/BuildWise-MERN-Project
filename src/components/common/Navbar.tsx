@@ -4,6 +4,7 @@ import { LogOut, Menu, User, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
 import { COMPANY, NAV_LINKS } from "../../utils/constants";
+import ThemeToggle from "./ThemeToggle";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,27 +19,32 @@ function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white shadow-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <nav className="sticky top-0 z-50 border-b border-bw-border bg-bw-canvas/92 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
         <NavLink
           to="/"
           onClick={() => setIsOpen(false)}
-          className="text-2xl font-bold text-slate-900"
+          className="flex items-center gap-2.5 text-bw-ink"
         >
-          {COMPANY.name}
-          <span className="text-orange-500">.</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent bg-[#181715] font-mono text-xs font-semibold text-[#faf9f5] dark:border-[#383530] dark:bg-[#24221f]">
+            BW
+          </span>
+          <span className="font-display text-2xl font-medium tracking-tight">
+            {COMPANY.name}
+            <span className="text-[#cc5b2b]">.</span>
+          </span>
         </NavLink>
 
-        <ul className="hidden items-center gap-7 lg:flex">
+        <ul className="hidden items-center gap-5 xl:gap-7 lg:flex">
           {NAV_LINKS.map((link) => (
             <li key={link.name}>
               <NavLink
                 to={link.path}
                 className={({ isActive }) =>
-                  `font-medium transition ${
+                  `text-sm font-medium transition ${
                     isActive
-                      ? "text-orange-500"
-                      : "text-slate-700 hover:text-orange-500"
+                      ? "text-bw-accent"
+                      : "text-bw-body hover:text-bw-ink"
                   }`
                 }
               >
@@ -48,16 +54,18 @@ function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <ThemeToggle compact />
+
           {user ? (
             <>
               <NavLink
                 to="/dashboard"
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
+                  `inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
                     isActive
-                      ? "border-orange-500 bg-orange-50 text-orange-600"
-                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                      ? "border-[#cc5b2b] bg-bw-accent-soft text-bw-accent"
+                      : "border-bw-border bg-bw-surface text-bw-ink hover:bg-bw-soft"
                   }`
                 }
               >
@@ -68,15 +76,15 @@ function Navbar() {
                 type="button"
                 aria-label="Sign out"
                 onClick={handleLogout}
-                className="cursor-pointer rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                className="cursor-pointer rounded-lg border border-transparent p-2 text-bw-muted transition hover:border-bw-border hover:bg-bw-soft hover:text-bw-ink"
               >
-                <LogOut size={18} />
+                <LogOut size={17} />
               </button>
             </>
           ) : (
             <NavLink
               to="/login"
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="rounded-lg px-3.5 py-2 text-sm font-medium text-bw-body transition hover:bg-bw-card hover:text-bw-ink"
             >
               Sign In
             </NavLink>
@@ -84,7 +92,7 @@ function Navbar() {
 
           <NavLink
             to="/calculator"
-            className="rounded-xl bg-orange-500 px-5 py-2 font-semibold text-white transition hover:bg-orange-600"
+            className="rounded-lg bg-[#cc5b2b] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#b2491d]"
           >
             Get Estimate
           </NavLink>
@@ -94,25 +102,25 @@ function Navbar() {
           type="button"
           aria-label="Toggle navigation menu"
           aria-expanded={isOpen}
-          className="text-slate-900 lg:hidden"
+          className="text-bw-ink lg:hidden"
           onClick={() => setIsOpen((prev) => !prev)}
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
+          {isOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
       </div>
 
       {isOpen && (
-        <div className="border-t bg-white lg:hidden">
+        <div className="border-t border-bw-border bg-bw-canvas lg:hidden">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.name}
               to={link.path}
               onClick={() => setIsOpen(false)}
               className={({ isActive }) =>
-                `block border-b px-6 py-3.5 font-medium transition ${
+                `block border-b border-bw-border-subtle px-6 py-3.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-orange-50 text-orange-600"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "bg-bw-accent-soft text-bw-accent"
+                    : "text-bw-body hover:bg-bw-soft"
                 }`
               }
             >
@@ -124,22 +132,29 @@ function Navbar() {
             to="/dashboard"
             onClick={() => setIsOpen(false)}
             className={({ isActive }) =>
-              `block border-b px-6 py-3.5 font-medium transition ${
+              `block border-b border-bw-border-subtle px-6 py-3.5 text-sm font-medium transition ${
                 isActive
-                  ? "bg-orange-50 text-orange-600"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-bw-accent-soft text-bw-accent"
+                  : "text-bw-body hover:bg-bw-soft"
               }`
             }
           >
             Dashboard
           </NavLink>
 
-          <div className="space-y-2 p-4">
+          <div className="space-y-3 p-4">
+            <div>
+              <div className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-bw-muted">
+                Appearance
+              </div>
+              <ThemeToggle compact={false} />
+            </div>
+
             {user ? (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full cursor-pointer rounded-lg border border-slate-300 py-2.5 text-center font-semibold text-slate-700 hover:bg-slate-50"
+                className="w-full cursor-pointer rounded-lg border border-bw-border bg-bw-surface py-2.5 text-center text-sm font-medium text-bw-ink hover:bg-bw-soft"
               >
                 Sign Out ({user.name.split(" ")[0]})
               </button>
@@ -147,7 +162,7 @@ function Navbar() {
               <NavLink
                 to="/login"
                 onClick={() => setIsOpen(false)}
-                className="block w-full rounded-lg border border-slate-300 py-2.5 text-center font-semibold text-slate-700 hover:bg-slate-50"
+                className="block w-full rounded-lg border border-bw-border bg-bw-surface py-2.5 text-center text-sm font-medium text-bw-ink hover:bg-bw-soft"
               >
                 Sign In
               </NavLink>
@@ -156,7 +171,7 @@ function Navbar() {
             <NavLink
               to="/calculator"
               onClick={() => setIsOpen(false)}
-              className="block w-full rounded-lg bg-orange-500 py-3 text-center font-semibold text-white transition hover:bg-orange-600"
+              className="block w-full rounded-lg bg-[#cc5b2b] py-3 text-center text-sm font-medium text-white transition hover:bg-[#b2491d]"
             >
               Get Estimate
             </NavLink>

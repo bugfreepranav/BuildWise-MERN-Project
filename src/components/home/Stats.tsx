@@ -3,41 +3,31 @@ import { STATS } from "../../utils/constants";
 
 function Stats() {
   return (
-    <section className="bg-white py-20">
+    <section className="border-b border-bw-border bg-bw-canvas py-16">
       <div className="mx-auto max-w-7xl px-6">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="grid gap-8 md:grid-cols-3"
-        >
+        <div className="grid divide-y divide-bw-border overflow-hidden rounded-2xl border border-bw-border bg-bw-surface md:grid-cols-3 md:divide-x md:divide-y-0">
           {STATS.map((item, index) => (
             <motion.div
               key={item.title}
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.5,
-                delay: index * 0.15,
-              }}
+              transition={{ duration: 0.4, delay: index * 0.08 }}
               viewport={{ once: true }}
-              whileHover={{
-                y: -8,
-                scale: 1.03,
-              }}
-              className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg transition"
+              className="p-8"
             >
-              <h2 className="mb-2 text-5xl font-bold text-orange-500">
+              <div className="font-mono text-xs uppercase tracking-widest text-bw-subtle">
+                0{index + 1} / Track Record
+              </div>
+              <div className="mt-3 font-display text-5xl font-normal tabular-nums text-bw-accent">
                 {item.value}
-              </h2>
-              <h3 className="mb-2 text-xl font-semibold text-slate-900">
+              </div>
+              <h3 className="mt-2 text-lg font-semibold text-bw-ink">
                 {item.title}
               </h3>
-              <p className="text-slate-500">{item.description}</p>
+              <p className="mt-1 text-sm text-bw-muted">{item.description}</p>
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

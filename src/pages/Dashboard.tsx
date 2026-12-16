@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -22,7 +22,9 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { z } from "zod";
 import { CONSTRUCTION_TYPES, type ConstructionType } from "../../shared/domain.js";
+import Select from "../components/common/Select";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { ApiError } from "../services/api";
 import {
   estimatesApi,
@@ -53,6 +55,13 @@ function EstimateComparisonChart({
 }: {
   estimates: EstimateRecord[];
 }) {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
+  const tickColor = isDark ? "#9e9a92" : "#6c6a64";
+  const gridColor = isDark
+    ? "rgba(250, 249, 245, 0.08)"
+    : "rgba(20, 20, 19, 0.07)";
+
   if (estimates.length < 2) return null;
 
   const recent = estimates.slice(0, 6).reverse();
@@ -64,8 +73,8 @@ function EstimateComparisonChart({
       {
         label: "Estimated Cost (₹)",
         data: recent.map((e) => e.result.totalCost),
-        backgroundColor: "#f97316",
-        borderRadius: 8,
+        backgroundColor: "#cc5b2b",
+        borderRadius: 6,
       },
     ],
   };
@@ -73,8 +82,14 @@ function EstimateComparisonChart({
   const options: ChartOptions<"bar"> = {
     plugins: { legend: { display: false } },
     scales: {
+      x: {
+        ticks: { color: tickColor },
+        grid: { display: false },
+      },
       y: {
+        grid: { color: gridColor },
         ticks: {
+          color: tickColor,
           callback: (val) => {
             const n = Number(val);
             if (n >= 100_000) return `₹${(n / 100_000).toFixed(1)}L`;
@@ -86,8 +101,8 @@ function EstimateComparisonChart({
   };
 
   return (
-    <div className="rounded-3xl bg-white p-6 shadow">
-      <h2 className="mb-4 text-xl font-bold text-slate-900">
+    <div className="rounded-2xl border border-bw-border bg-bw-surface p-6">
+      <h2 className="mb-4 font-display text-2xl font-normal text-bw-ink">
         Saved Estimate Cost Comparison
       </h2>
       <Bar data={data} options={options} />
@@ -216,7 +231,7 @@ function Dashboard() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-slate-100 text-slate-600">
+      <div className="flex min-h-[60vh] items-center justify-center bg-bw-canvas text-bw-muted">
         Loading dashboard...
       </div>
     );
@@ -252,29 +267,32 @@ function Dashboard() {
     };
 
     return (
-      <div className="min-h-screen bg-slate-100 px-6 py-12">
+      <div className="min-h-screen bg-bw-canvas px-6 py-12">
         <div className="mx-auto max-w-6xl space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-bw-border pb-6">
             <div>
-              <h1 className="text-4xl font-bold text-slate-900">
+              <span className="font-mono text-xs uppercase tracking-widest text-bw-accent">
+                Cloud Workspace
+              </span>
+              <h1 className="mt-1 font-display text-4xl font-normal text-bw-ink">
                 {user.name}&apos;s Workspace
               </h1>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-bw-muted">
                 Cloud-synced construction projects and server-verified BOQ
                 estimates ({user.email}).
               </p>
             </div>
             <Link
               to="/calculator"
-              className="rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+              className="rounded-lg bg-[#cc5b2b] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#b2491d]"
             >
               New Estimate
             </Link>
           </div>
 
           {localSaved.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-200 bg-orange-50 p-5">
-              <div className="text-sm text-orange-950">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#cc5b2b]/40 bg-bw-accent-soft p-5">
+              <div className="text-sm text-bw-ink">
                 You have{" "}
                 <strong>
                   {localSaved.length}{" "}
@@ -286,7 +304,7 @@ function Dashboard() {
                 type="button"
                 disabled={syncLocalMutation.isPending}
                 onClick={() => syncLocalMutation.mutate(localSaved)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#cc5b2b] px-4 py-2 text-sm font-medium text-white hover:bg-[#b2491d] disabled:opacity-60"
               >
                 <CloudUpload size={16} />
                 {syncLocalMutation.isPending
@@ -296,37 +314,44 @@ function Dashboard() {
             </div>
           )}
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl bg-white p-6 shadow">
-              <div className="text-sm text-slate-500">Projects</div>
-              <div className="mt-1 text-3xl font-bold text-slate-900">
+          <div className="grid divide-y divide-bw-border overflow-hidden rounded-2xl border border-bw-border bg-bw-surface sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
+            <div className="p-6">
+              <div className="font-mono text-xs uppercase text-bw-muted">
+                Projects
+              </div>
+              <div className="mt-2 font-mono text-3xl font-semibold tabular-nums text-bw-ink">
                 {projects.length}
               </div>
             </div>
-            <div className="rounded-2xl bg-white p-6 shadow">
-              <div className="text-sm text-slate-500">Saved Estimates</div>
-              <div className="mt-1 text-3xl font-bold text-slate-900">
+            <div className="p-6">
+              <div className="font-mono text-xs uppercase text-bw-muted">
+                Saved Estimates
+              </div>
+              <div className="mt-2 font-mono text-3xl font-semibold tabular-nums text-bw-ink">
                 {estimates.length}
               </div>
             </div>
-            <div className="rounded-2xl bg-white p-6 shadow">
-              <div className="text-sm text-slate-500">Average Cost</div>
-              <div className="mt-1 text-3xl font-bold text-slate-900">
+            <div className="p-6">
+              <div className="font-mono text-xs uppercase text-bw-muted">
+                Average Cost
+              </div>
+              <div className="mt-2 font-mono text-3xl font-semibold tabular-nums text-bw-ink">
                 ₹ {avgCost.toLocaleString("en-IN")}
               </div>
             </div>
-            <div className="rounded-2xl bg-white p-6 shadow">
-              <div className="text-sm text-slate-500">Total Built-up Area</div>
-              <div className="mt-1 text-3xl font-bold text-slate-900">
+            <div className="p-6">
+              <div className="font-mono text-xs uppercase text-bw-muted">
+                Total Built-up Area
+              </div>
+              <div className="mt-2 font-mono text-3xl font-semibold tabular-nums text-bw-ink">
                 {totalBuiltUp.toLocaleString("en-IN")} sq.ft
               </div>
             </div>
           </div>
 
-          {/* Projects Section */}
-          <div className="rounded-3xl bg-white p-6 shadow">
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-bold text-slate-900">
-              <FolderPlus size={20} className="text-orange-500" />
+          <div className="rounded-2xl border border-bw-border bg-bw-surface p-6">
+            <h2 className="mb-4 flex items-center gap-2 font-display text-2xl font-normal text-bw-ink">
+              <FolderPlus size={18} className="text-bw-accent" />
               Projects
             </h2>
 
@@ -339,10 +364,10 @@ function Dashboard() {
                   type="text"
                   placeholder="Project name (e.g. Kanke Duplex)"
                   {...projectForm.register("name")}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+                  className="w-full rounded-lg border border-bw-input-border bg-bw-input px-3.5 py-2.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
                 />
                 {projectForm.formState.errors.name && (
-                  <p className="mt-1 text-xs text-red-600">
+                  <p className="mt-1 text-xs text-bw-danger">
                     {projectForm.formState.errors.name.message}
                   </p>
                 )}
@@ -351,22 +376,27 @@ function Dashboard() {
                 type="text"
                 placeholder="Location (optional)"
                 {...projectForm.register("location")}
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+                className="rounded-lg border border-bw-input-border bg-bw-input px-3.5 py-2.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
-              <select
-                {...projectForm.register("constructionType")}
-                className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
-              >
-                {CONSTRUCTION_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={projectForm.control}
+                name="constructionType"
+                render={({ field }) => (
+                  <Select
+                    id="dash-project-type"
+                    value={field.value}
+                    onChange={(v) => field.onChange(v as ConstructionType)}
+                    options={CONSTRUCTION_TYPES.map((t) => ({
+                      value: t,
+                      label: t,
+                    }))}
+                  />
+                )}
+              />
               <button
                 type="submit"
                 disabled={createProjectMutation.isPending}
-                className="cursor-pointer rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                className="cursor-pointer rounded-lg border border-transparent bg-[#181715] px-4 py-2.5 text-sm font-medium text-[#faf9f5] hover:bg-[#252320] disabled:opacity-60 dark:border-[#383530] dark:bg-[#24221f] dark:hover:bg-[#2f2b27]"
               >
                 {createProjectMutation.isPending
                   ? "Adding..."
@@ -378,10 +408,10 @@ function Dashboard() {
               <button
                 type="button"
                 onClick={() => setSelectedProjectId("")}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition ${
                   selectedProjectId === ""
-                    ? "bg-orange-500 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-[#cc5b2b] text-white"
+                    : "border border-bw-border bg-bw-soft text-bw-body hover:bg-bw-card"
                 }`}
               >
                 All Estimates
@@ -389,10 +419,10 @@ function Dashboard() {
               {projects.map((p) => (
                 <div
                   key={p._id}
-                  className={`flex items-center gap-1 rounded-full border px-3 py-1 text-sm ${
+                  className={`flex items-center gap-1 rounded-full border px-3.5 py-1 text-xs ${
                     selectedProjectId === p._id
-                      ? "border-orange-500 bg-orange-50 text-orange-700"
-                      : "border-slate-200 bg-slate-50 text-slate-700"
+                      ? "border-[#cc5b2b] bg-bw-accent-soft text-bw-accent"
+                      : "border-bw-border bg-bw-soft text-bw-ink"
                   }`}
                 >
                   {editingProjectId === p._id ? (
@@ -412,11 +442,11 @@ function Dashboard() {
                         type="text"
                         value={editingName}
                         onChange={(e) => setEditingName(e.target.value)}
-                        className="w-28 rounded border border-slate-300 bg-white px-2 py-0.5 text-xs"
+                        className="w-28 rounded border border-bw-input-border bg-bw-surface px-2 py-0.5 text-xs text-bw-ink"
                       />
                       <button
                         type="submit"
-                        className="cursor-pointer text-xs font-semibold text-orange-600"
+                        className="cursor-pointer text-xs font-semibold text-bw-accent"
                       >
                         Save
                       </button>
@@ -437,17 +467,17 @@ function Dashboard() {
                           setEditingProjectId(p._id);
                           setEditingName(p.name);
                         }}
-                        className="cursor-pointer p-1 text-slate-400 hover:text-slate-700"
+                        className="cursor-pointer p-1 text-bw-muted hover:text-bw-ink"
                       >
-                        <Pencil size={13} />
+                        <Pencil size={12} />
                       </button>
                       <button
                         type="button"
                         aria-label={`Delete project ${p.name}`}
                         onClick={() => deleteProjectMutation.mutate(p._id)}
-                        className="cursor-pointer p-1 text-slate-400 hover:text-red-600"
+                        className="cursor-pointer p-1 text-bw-muted hover:text-bw-danger"
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={12} />
                       </button>
                     </>
                   )}
@@ -459,20 +489,20 @@ function Dashboard() {
           <EstimateComparisonChart estimates={estimates} />
 
           {estimates.length === 0 ? (
-            <div className="rounded-3xl bg-white p-12 text-center shadow">
-              <h2 className="text-2xl font-bold text-slate-900">
+            <div className="rounded-2xl border border-bw-border bg-bw-surface p-12 text-center">
+              <h2 className="font-display text-3xl font-normal text-bw-ink">
                 No Cloud Estimates Yet
               </h2>
-              <p className="mx-auto mt-3 max-w-md text-slate-600">
+              <p className="mx-auto mt-3 max-w-md text-sm text-bw-muted">
                 Run an estimate in the calculator and click Save Estimate to
                 Cloud to store and compare scenarios here.
               </p>
               <Link
                 to="/calculator"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-orange-600"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#cc5b2b] px-6 py-3 text-sm font-medium text-white hover:bg-[#b2491d]"
               >
                 Go to Calculator
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </Link>
             </div>
           ) : (
@@ -482,20 +512,20 @@ function Dashboard() {
                 return (
                   <div
                     key={item._id}
-                    className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow"
+                    className="flex flex-col justify-between rounded-2xl border border-bw-border bg-bw-surface p-6"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           {projectName && (
-                            <span className="mb-1 inline-block rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-700">
+                            <span className="mb-1.5 inline-block rounded-full border border-bw-border bg-bw-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-bw-accent">
                               {projectName}
                             </span>
                           )}
-                          <h3 className="text-lg font-bold text-slate-900">
+                          <h3 className="text-lg font-semibold text-bw-ink">
                             {item.label}
                           </h3>
-                          <p className="text-xs text-slate-500">
+                          <p className="font-mono text-[11px] text-bw-muted">
                             Saved{" "}
                             {new Date(item.createdAt).toLocaleString("en-IN")} ·{" "}
                             {item.rateVersion}
@@ -506,17 +536,17 @@ function Dashboard() {
                           type="button"
                           aria-label={`Delete ${item.label}`}
                           onClick={() => deleteEstimateMutation.mutate(item._id)}
-                          className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          className="cursor-pointer rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger"
                         >
                           <Trash2 size={16} />
                         </button>
                       </div>
 
-                      <div className="mt-4 text-3xl font-extrabold text-green-600">
+                      <div className="mt-4 font-mono text-3xl font-semibold tabular-nums text-bw-success">
                         ₹ {item.result.totalCost.toLocaleString("en-IN")}
                       </div>
 
-                      <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                      <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs text-bw-muted">
                         <div>Built-up: {item.result.totalArea} sq.ft</div>
                         <div>Location: {item.result.locationTier}</div>
                         <div>Duration: {item.result.duration}</div>
@@ -540,10 +570,10 @@ function Dashboard() {
                         includeContingency: item.result.includeContingency,
                         customRatePerSqft: item.result.customRatePerSqft,
                       })}
-                      className="mt-5 inline-flex items-center gap-2 font-semibold text-orange-600 hover:gap-3"
+                      className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-bw-accent hover:gap-3"
                     >
                       Open in Calculator
-                      <ArrowRight size={16} />
+                      <ArrowRight size={15} />
                     </Link>
                   </div>
                 );
@@ -555,7 +585,6 @@ function Dashboard() {
     );
   }
 
-  // Unauthenticated / Guest Browser History Fallback
   const avgCost =
     localSaved.length > 0
       ? Math.round(
@@ -570,32 +599,32 @@ function Dashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-100 px-6 py-14">
+    <div className="min-h-screen bg-bw-canvas px-6 py-12">
       <div className="mx-auto max-w-6xl space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-slate-900 p-6 text-white shadow">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#2e2c29] bg-[#181715] p-6 text-[#faf9f5]">
           <div>
-            <h2 className="text-xl font-bold">
+            <h2 className="font-display text-2xl font-normal">
               Sync Projects &amp; Estimates in the Cloud
             </h2>
-            <p className="mt-1 text-sm text-slate-300">
+            <p className="mt-1 text-sm text-[#a09d96]">
               Sign in or create an account to organize projects and save
               server-verified estimates to MongoDB.
             </p>
           </div>
           <Link
             to="/login"
-            className="rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+            className="rounded-lg bg-[#cc5b2b] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#b2491d]"
           >
             Sign In / Register
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-bw-border pb-6">
           <div>
-            <h1 className="text-4xl font-bold text-slate-900">
+            <h1 className="font-display text-4xl font-normal text-bw-ink">
               Saved Estimates Dashboard
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-bw-muted">
               Showing local browser estimates while signed out.
             </p>
           </div>
@@ -608,56 +637,62 @@ function Dashboard() {
                   clearEstimateHistory();
                   setLocalSaved([]);
                 }}
-                className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="cursor-pointer rounded-lg border border-bw-input-border bg-bw-surface px-4 py-2.5 text-sm font-medium text-bw-ink hover:bg-bw-soft"
               >
                 Clear All
               </button>
             )}
             <Link
               to="/calculator"
-              className="rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+              className="rounded-lg bg-[#cc5b2b] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#b2491d]"
             >
               New Estimate
             </Link>
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl bg-white p-6 shadow">
-            <div className="text-sm text-slate-500">Saved Estimates</div>
-            <div className="mt-1 text-3xl font-bold text-slate-900">
+        <div className="grid divide-y divide-bw-border overflow-hidden rounded-2xl border border-bw-border bg-bw-surface md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="p-6">
+            <div className="font-mono text-xs uppercase text-bw-muted">
+              Saved Estimates
+            </div>
+            <div className="mt-2 font-mono text-3xl font-semibold tabular-nums text-bw-ink">
               {localSaved.length}
             </div>
           </div>
-          <div className="rounded-2xl bg-white p-6 shadow">
-            <div className="text-sm text-slate-500">Average Cost</div>
-            <div className="mt-1 text-3xl font-bold text-slate-900">
+          <div className="p-6">
+            <div className="font-mono text-xs uppercase text-bw-muted">
+              Average Cost
+            </div>
+            <div className="mt-2 font-mono text-3xl font-semibold tabular-nums text-bw-ink">
               ₹ {avgCost.toLocaleString("en-IN")}
             </div>
           </div>
-          <div className="rounded-2xl bg-white p-6 shadow">
-            <div className="text-sm text-slate-500">Total Built-up Area</div>
-            <div className="mt-1 text-3xl font-bold text-slate-900">
+          <div className="p-6">
+            <div className="font-mono text-xs uppercase text-bw-muted">
+              Total Built-up Area
+            </div>
+            <div className="mt-2 font-mono text-3xl font-semibold tabular-nums text-bw-ink">
               {totalBuiltUp.toLocaleString("en-IN")} sq.ft
             </div>
           </div>
         </div>
 
         {localSaved.length === 0 ? (
-          <div className="rounded-3xl bg-white p-12 text-center shadow">
-            <h2 className="text-2xl font-bold text-slate-900">
+          <div className="rounded-2xl border border-bw-border bg-bw-surface p-12 text-center">
+            <h2 className="font-display text-3xl font-normal text-bw-ink">
               No Saved Estimates Yet
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-slate-600">
+            <p className="mx-auto mt-3 max-w-md text-sm text-bw-muted">
               Calculate a project estimate and click Save Estimate to track and
               compare scenarios here.
             </p>
             <Link
               to="/calculator"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-orange-600"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#cc5b2b] px-6 py-3 text-sm font-medium text-white hover:bg-[#b2491d]"
             >
               Go to Calculator
-              <ArrowRight size={16} />
+              <ArrowRight size={15} />
             </Link>
           </div>
         ) : (
@@ -665,15 +700,15 @@ function Dashboard() {
             {localSaved.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow"
+                className="flex flex-col justify-between rounded-2xl border border-bw-border bg-bw-surface p-6"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-lg font-bold text-slate-900">
+                      <h2 className="text-lg font-semibold text-bw-ink">
                         {item.label}
                       </h2>
-                      <p className="text-xs text-slate-500">
+                      <p className="font-mono text-[11px] text-bw-muted">
                         Saved{" "}
                         {new Date(item.createdAt).toLocaleString("en-IN")}
                       </p>
@@ -684,17 +719,17 @@ function Dashboard() {
                       onClick={() =>
                         setLocalSaved(deleteEstimateFromHistory(item.id))
                       }
-                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="cursor-pointer rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger"
                     >
                       <Trash2 size={16} />
                     </button>
                   </div>
 
-                  <div className="mt-4 text-3xl font-extrabold text-green-600">
+                  <div className="mt-4 font-mono text-3xl font-semibold tabular-nums text-bw-success">
                     ₹ {item.result.totalCost.toLocaleString("en-IN")}
                   </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                  <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs text-bw-muted">
                     <div>Built-up: {item.result.totalArea} sq.ft</div>
                     <div>Location: {item.result.locationTier}</div>
                     <div>Duration: {item.result.duration}</div>
@@ -716,10 +751,10 @@ function Dashboard() {
                     includeContingency: item.result.includeContingency,
                     customRatePerSqft: item.result.customRatePerSqft,
                   })}
-                  className="mt-5 inline-flex items-center gap-2 font-semibold text-orange-600 hover:gap-3"
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-bw-accent hover:gap-3"
                 >
                   Open in Calculator
-                  <ArrowRight size={16} />
+                  <ArrowRight size={15} />
                 </Link>
               </div>
             ))}

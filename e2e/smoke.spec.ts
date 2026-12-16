@@ -7,7 +7,8 @@ test("home quick preview prefills calculator and computes differentiated estimat
   await expect(page).toHaveTitle(/BuildWise/);
   await expect(page.getByText("₹ 64,35,000")).toBeVisible();
 
-  await page.locator("#hero-type").selectOption("Commercial");
+  await page.locator("#hero-type").click();
+  await page.getByRole("option", { name: "Commercial" }).click();
   await expect(page.getByText("₹ 80,43,750")).toBeVisible();
 
   await page.getByRole("link", { name: /Full BOQ/i }).click();
@@ -64,4 +65,42 @@ test("AI Scope & Budget Advisor parses brief, flags budget overage, and applies 
     page.getByText("Switch finishes from Standard to Basic").first()
   ).toBeVisible();
   await expect(page.getByText("₹ 70,76,160").first()).toBeVisible();
+});
+
+test("theme switcher toggles Light, Dark, and System modes with reload persistence", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+
+  const html = page.locator("html");
+  await expect(
+    page.getByRole("button", { name: "System theme" })
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(html).not.toHaveClass(/dark/);
+
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect(html).toHaveClass(/dark/);
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(17, 16, 15)"
+  );
+
+  await page.reload();
+  await expect(html).toHaveClass(/dark/);
+
+  await page.getByRole("button", { name: "Light theme" }).click();
+  await expect(html).not.toHaveClass(/dark/);
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(250, 249, 245)"
+  );
+
+  await page.getByRole("button", { name: "System theme" }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveClass(/dark/);
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(17, 16, 15)"
+  );
 });

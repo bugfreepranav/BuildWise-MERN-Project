@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
@@ -38,6 +38,7 @@ import {
   calculatorSchema,
   type CalculatorFormValues,
 } from "../../utils/schemas";
+import Select from "../common/Select";
 import AiAdvisorPanel from "./AiAdvisorPanel";
 import ResultCard, { type SaveEstimateOptions } from "./ResultCard";
 
@@ -169,6 +170,7 @@ function CalculatorForm() {
   });
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -219,7 +221,7 @@ function CalculatorForm() {
   const cloudList: EstimateRecord[] = cloudEstimatesQuery.data ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-5xl min-w-0 space-y-6 sm:space-y-8">
       <AiAdvisorPanel
         currentInput={result ? toEstimateInput(result) : undefined}
         onApplyEstimate={(applied, label) => {
@@ -239,21 +241,27 @@ function CalculatorForm() {
         }}
       />
 
-      <div className="rounded-3xl bg-white p-8 shadow-xl md:p-10">
-        <div className="mb-10 text-center">
-          <h1 className="text-4xl font-bold text-slate-900">
+      <div className="rounded-2xl border border-bw-border bg-bw-surface p-5 shadow-xs sm:p-7 md:p-10">
+        <div className="mb-8 border-b border-bw-border-subtle pb-6 text-center">
+          <span className="font-mono text-xs uppercase tracking-widest text-bw-accent">
+            BOQ Estimation Ledger
+          </span>
+          <h1 className="mt-2 font-display text-4xl font-normal text-bw-ink md:text-5xl">
             Construction Cost Calculator
           </h1>
-          <p className="mt-3 text-slate-600">
-            Preliminary BOQ material estimate, cost split, and tier comparison
-            using indicative Indian market rates.
+          <p className="mt-3 text-sm text-bw-muted">
+            Preliminary BOQ material estimate, cost distribution, and tier
+            comparison using indicative Indian market rates.
           </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label htmlFor="calc-area" className="mb-2 block font-semibold">
+              <label
+                htmlFor="calc-area"
+                className="mb-2 block text-sm font-medium text-bw-ink"
+              >
                 Plot / Floor Built-up Area (sq.ft)
               </label>
               <input
@@ -263,91 +271,120 @@ function CalculatorForm() {
                 step="any"
                 placeholder="e.g. 1500"
                 {...register("area", { valueAsNumber: true })}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input px-4 py-3 font-mono text-sm tabular-nums text-bw-ink focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {errors.area && (
-                <p role="alert" className="mt-2 text-sm text-red-600">
+                <p role="alert" className="mt-2 text-xs text-bw-danger">
                   {errors.area.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="calc-type" className="mb-2 block font-semibold">
+              <label
+                htmlFor="calc-type"
+                className="mb-2 block text-sm font-medium text-bw-ink"
+              >
                 Construction Type
               </label>
-              <select
-                id="calc-type"
-                {...register("type")}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
-              >
-                {CONSTRUCTION_TYPES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="type"
+                render={({ field }) => (
+                  <Select
+                    id="calc-type"
+                    size="lg"
+                    value={field.value}
+                    onChange={(v) => field.onChange(v as ConstructionType)}
+                    options={CONSTRUCTION_TYPES.map((item) => ({
+                      value: item,
+                      label: item,
+                    }))}
+                  />
+                )}
+              />
             </div>
 
             <div>
               <label
                 htmlFor="calc-quality"
-                className="mb-2 block font-semibold"
+                className="mb-2 block text-sm font-medium text-bw-ink"
               >
                 Material Quality
               </label>
-              <select
-                id="calc-quality"
-                {...register("quality")}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
-              >
-                {QUALITY_TYPES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="quality"
+                render={({ field }) => (
+                  <Select
+                    id="calc-quality"
+                    size="lg"
+                    value={field.value}
+                    onChange={(v) => field.onChange(v as QualityType)}
+                    options={QUALITY_TYPES.map((item) => ({
+                      value: item,
+                      label: item,
+                    }))}
+                  />
+                )}
+              />
             </div>
 
             <div>
               <label
                 htmlFor="calc-location"
-                className="mb-2 block font-semibold"
+                className="mb-2 block text-sm font-medium text-bw-ink"
               >
                 Location Tier
               </label>
-              <select
-                id="calc-location"
-                {...register("locationTier")}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
-              >
-                {LOCATION_TIERS.map((tier) => (
-                  <option key={tier} value={tier}>
-                    {LOCATION_TIER_CONFIG[tier].label}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="locationTier"
+                render={({ field }) => (
+                  <Select
+                    id="calc-location"
+                    size="lg"
+                    value={field.value}
+                    onChange={(v) => field.onChange(v as LocationTier)}
+                    options={LOCATION_TIERS.map((tier) => ({
+                      value: tier,
+                      label: LOCATION_TIER_CONFIG[tier].label,
+                    }))}
+                  />
+                )}
+              />
             </div>
 
             <div>
-              <label htmlFor="calc-floors" className="mb-2 block font-semibold">
+              <label
+                htmlFor="calc-floors"
+                className="mb-2 block text-sm font-medium text-bw-ink"
+              >
                 Number of Floors
               </label>
-              <select
-                id="calc-floors"
-                {...register("floors", { valueAsNumber: true })}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
-              >
-                {FLOOR_OPTIONS.map((floor) => (
-                  <option key={floor} value={floor}>
-                    {floor} {floor === 1 ? "Floor" : "Floors"}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="floors"
+                render={({ field }) => (
+                  <Select
+                    id="calc-floors"
+                    size="lg"
+                    value={String(field.value ?? 1)}
+                    onChange={(v) => field.onChange(Number(v) as FloorCount)}
+                    options={FLOOR_OPTIONS.map((floor) => ({
+                      value: String(floor),
+                      label: `${floor} ${floor === 1 ? "Floor" : "Floors"}`,
+                    }))}
+                  />
+                )}
+              />
             </div>
 
             <div>
-              <label htmlFor="calc-rate" className="mb-2 block font-semibold">
+              <label
+                htmlFor="calc-rate"
+                className="mb-2 block text-sm font-medium text-bw-ink"
+              >
                 Custom Rate Override (₹/sq.ft, Optional)
               </label>
               <input
@@ -361,10 +398,10 @@ function CalculatorForm() {
                   setValueAs: (v: string) =>
                     v === "" ? undefined : Number(v),
                 })}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input px-4 py-3 font-mono text-sm tabular-nums text-bw-ink focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {errors.customRatePerSqft && (
-                <p role="alert" className="mt-2 text-sm text-red-600">
+                <p role="alert" className="mt-2 text-xs text-bw-danger">
                   {errors.customRatePerSqft.message}
                 </p>
               )}
@@ -373,13 +410,13 @@ function CalculatorForm() {
 
           <label
             htmlFor="calc-contingency"
-            className="mt-6 flex cursor-pointer items-center gap-3 rounded-xl bg-slate-50 p-4 text-slate-700"
+            className="mt-6 flex cursor-pointer items-center gap-3 rounded-xl border border-bw-border bg-bw-soft px-4 py-3.5 text-sm text-bw-body-strong"
           >
             <input
               id="calc-contingency"
               type="checkbox"
               {...register("includeContingency")}
-              className="h-5 w-5 accent-orange-500"
+              className="h-4 w-4 accent-[#cc5b2b]"
             />
             <span className="font-medium">
               Include 5% Contingency &amp; Approvals Buffer
@@ -388,50 +425,48 @@ function CalculatorForm() {
 
           <button
             type="submit"
-            className="mt-8 w-full cursor-pointer rounded-xl bg-orange-500 p-4 text-lg font-bold text-white transition hover:bg-orange-600"
+            className="mt-7 w-full cursor-pointer rounded-lg bg-[#cc5b2b] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#b2491d]"
           >
             Calculate Estimate
           </button>
         </form>
-
-        {result && (
-          <ResultCard
-            result={result}
-            projects={projectsQuery.data ?? []}
-            isCloudSignedIn={Boolean(user)}
-            isSaving={saveCloudMutation.isPending}
-            onSave={handleSaveCurrent}
-          />
-        )}
       </div>
+
+      {result && (
+        <ResultCard
+          result={result}
+          projects={projectsQuery.data ?? []}
+          isCloudSignedIn={Boolean(user)}
+          isSaving={saveCloudMutation.isPending}
+          onSave={handleSaveCurrent}
+        />
+      )}
 
       {user ? (
         cloudList.length > 0 && (
-          <div className="rounded-3xl bg-white p-8 shadow-lg">
+          <div className="rounded-2xl border border-bw-border bg-bw-surface p-5 sm:p-7">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-                <Cloud size={20} className="text-orange-500" />
+              <h2 className="flex items-center gap-2 font-display text-2xl font-normal text-bw-ink">
+                <Cloud size={18} className="text-bw-accent" />
                 Cloud Saved Estimates
               </h2>
               <Link
                 to="/dashboard"
-                className="text-sm font-semibold text-orange-600 hover:underline"
+                className="text-sm font-medium text-bw-accent hover:underline"
               >
                 Manage Projects &amp; History →
               </Link>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-bw-border-subtle">
               {cloudList.slice(0, 5).map((item) => (
                 <div
                   key={item._id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                 >
                   <div>
-                    <div className="font-semibold text-slate-900">
-                      {item.label}
-                    </div>
-                    <div className="text-sm text-slate-500">
+                    <div className="font-medium text-bw-ink">{item.label}</div>
+                    <div className="font-mono text-xs tabular-nums text-bw-muted">
                       ₹ {item.result.totalCost.toLocaleString("en-IN")} ·{" "}
                       {item.result.locationTier} · {item.result.duration}
                     </div>
@@ -441,7 +476,7 @@ function CalculatorForm() {
                     <button
                       type="button"
                       onClick={() => handleLoadResult(item.label, item.result)}
-                      className="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      className="cursor-pointer rounded-lg border border-bw-border bg-bw-canvas px-3 py-1.5 text-xs font-medium text-bw-ink hover:bg-bw-card"
                     >
                       Load
                     </button>
@@ -449,7 +484,7 @@ function CalculatorForm() {
                       type="button"
                       aria-label={`Delete ${item.label}`}
                       onClick={() => deleteCloudMutation.mutate(item._id)}
-                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="cursor-pointer rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -461,39 +496,37 @@ function CalculatorForm() {
         )
       ) : (
         localHistory.length > 0 && (
-          <div className="rounded-3xl bg-white p-8 shadow-lg">
+          <div className="rounded-2xl border border-bw-border bg-bw-surface p-5 sm:p-7">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-                <BookmarkCheck size={20} className="text-orange-500" />
+              <h2 className="flex items-center gap-2 font-display text-2xl font-normal text-bw-ink">
+                <BookmarkCheck size={18} className="text-bw-accent" />
                 Recent Saved Estimates (Browser)
               </h2>
               <div className="flex items-center gap-4 text-sm">
                 <Link
                   to="/login"
-                  className="font-semibold text-slate-700 hover:text-orange-600"
+                  className="font-medium text-bw-body hover:text-bw-accent"
                 >
                   Sign in for cloud sync
                 </Link>
                 <Link
                   to="/dashboard"
-                  className="font-semibold text-orange-600 hover:underline"
+                  className="font-medium text-bw-accent hover:underline"
                 >
                   Open Dashboard →
                 </Link>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-bw-border-subtle">
               {localHistory.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                 >
                   <div>
-                    <div className="font-semibold text-slate-900">
-                      {item.label}
-                    </div>
-                    <div className="text-sm text-slate-500">
+                    <div className="font-medium text-bw-ink">{item.label}</div>
+                    <div className="font-mono text-xs tabular-nums text-bw-muted">
                       ₹ {item.result.totalCost.toLocaleString("en-IN")} ·{" "}
                       {item.result.locationTier} · {item.result.duration}
                     </div>
@@ -503,7 +536,7 @@ function CalculatorForm() {
                     <button
                       type="button"
                       onClick={() => handleLoadResult(item.label, item.result)}
-                      className="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      className="cursor-pointer rounded-lg border border-bw-border bg-bw-canvas px-3 py-1.5 text-xs font-medium text-bw-ink hover:bg-bw-card"
                     >
                       Load
                     </button>
@@ -511,7 +544,7 @@ function CalculatorForm() {
                       type="button"
                       aria-label={`Delete ${item.label}`}
                       onClick={() => handleDeleteLocal(item.id)}
-                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="cursor-pointer rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger"
                     >
                       <Trash2 size={16} />
                     </button>

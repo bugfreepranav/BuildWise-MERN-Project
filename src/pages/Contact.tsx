@@ -39,12 +39,21 @@ function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 pt-20">
-      <div className="mx-auto mb-20 max-w-3xl px-4">
-        <div className="rounded-3xl bg-white p-10 shadow-xl">
-          <h1 className="mb-8 text-center text-4xl font-bold text-slate-900">
-            Contact Us
-          </h1>
+    <div className="bw-grid-paper min-h-screen bg-bw-canvas pt-16">
+      <div className="mx-auto mb-16 max-w-2xl px-4">
+        <div className="rounded-2xl border border-bw-border bg-bw-surface p-8 shadow-xs md:p-10">
+          <div className="mb-8 text-center">
+            <span className="font-mono text-xs uppercase tracking-widest text-bw-accent">
+              Project Consultation
+            </span>
+            <h1 className="mt-2 font-display text-4xl font-normal text-bw-ink md:text-5xl">
+              Contact Us
+            </h1>
+            <p className="mt-2 text-sm text-bw-muted">
+              Share your footprint and project timeline for an engineering
+              consult.
+            </p>
+          </div>
 
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -61,10 +70,10 @@ function Contact() {
                 placeholder="Your Name"
                 aria-invalid={Boolean(errors.name)}
                 {...register("name")}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {errors.name && (
-                <p role="alert" className="mt-1.5 text-sm text-red-600">
+                <p role="alert" className="mt-1.5 text-xs text-bw-danger">
                   {errors.name.message}
                 </p>
               )}
@@ -80,10 +89,10 @@ function Contact() {
                 placeholder="Email Address"
                 aria-invalid={Boolean(errors.email)}
                 {...register("email")}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {errors.email && (
-                <p role="alert" className="mt-1.5 text-sm text-red-600">
+                <p role="alert" className="mt-1.5 text-xs text-bw-danger">
                   {errors.email.message}
                 </p>
               )}
@@ -99,10 +108,10 @@ function Contact() {
                 placeholder="Phone Number"
                 aria-invalid={Boolean(errors.phone)}
                 {...register("phone")}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 font-mono text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {errors.phone && (
-                <p role="alert" className="mt-1.5 text-sm text-red-600">
+                <p role="alert" className="mt-1.5 text-xs text-bw-danger">
                   {errors.phone.message}
                 </p>
               )}
@@ -118,10 +127,10 @@ function Contact() {
                 placeholder="Tell us about your project..."
                 aria-invalid={Boolean(errors.message)}
                 {...register("message")}
-                className="w-full rounded-xl border border-gray-300 p-4 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {errors.message && (
-                <p role="alert" className="mt-1.5 text-sm text-red-600">
+                <p role="alert" className="mt-1.5 text-xs text-bw-danger">
                   {errors.message.message}
                 </p>
               )}
@@ -130,7 +139,7 @@ function Contact() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full cursor-pointer rounded-xl bg-orange-500 py-4 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-60"
+              className="w-full cursor-pointer rounded-lg bg-[#cc5b2b] py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d] disabled:opacity-60"
             >
               {isSubmitting ? "Sending Message..." : "Send Message"}
             </button>

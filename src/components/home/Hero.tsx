@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "../../assets/images/hero.webp";
+import Select from "../common/Select";
 import {
   COMPANY,
   CONSTRUCTION_TYPES,
@@ -44,89 +45,89 @@ function Hero() {
   });
 
   return (
-    <section className="bg-slate-950 text-white">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:py-20">
-        {/* Left Copy */}
+    <section className="bw-grid-paper border-b border-bw-border bg-bw-canvas text-bw-ink">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:py-24">
         <motion.div
           className="lg:col-span-6"
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
         >
-          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-orange-400">
-            {COMPANY.name} · Construction Planning
-          </p>
+          <span className="inline-flex items-center gap-2 rounded-full border border-bw-border bg-bw-card px-3.5 py-1 font-mono text-xs font-medium uppercase tracking-wider text-bw-body">
+            {COMPANY.name} · Architectural Cost Ledger
+          </span>
 
-          <h1 className="mb-6 text-4xl font-extrabold leading-tight md:text-6xl">
+          <h1 className="mt-6 font-display text-5xl font-normal leading-[1.04] text-bw-ink md:text-6xl lg:text-[64px]">
             Plan Smarter.
-            <span className="block text-orange-500">
+            <span className="block italic text-bw-accent">
               Estimate With Confidence.
             </span>
           </h1>
 
-          <p className="mb-8 max-w-xl text-lg leading-relaxed text-slate-300">
-            Get itemized Bill of Quantities, material requirements, tier
-            comparisons, and downloadable PDF proposals in seconds.
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-bw-body">
+            Prepare transparent Bills of Quantities, material tonnage, quality
+            tier comparisons, and client-ready PDF proposals before breaking
+            ground.
           </p>
 
-          <div className="mb-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-orange-400" />
-              Itemized BOQ
+          <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-bw-muted">
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 size={14} className="text-bw-accent" />
+              ITEMIZED BOQ
             </span>
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-orange-400" />
-              3-Tier Comparison
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 size={14} className="text-bw-accent" />
+              3-TIER COMPARISON
             </span>
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-orange-400" />
-              Proposal PDF
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 size={14} className="text-bw-accent" />
+              AI SCOPE ADVISOR
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-4">
+          <div className="mt-9 flex flex-wrap gap-3.5">
             <Link
               to="/calculator"
-              className="flex items-center gap-2 rounded-xl bg-orange-500 px-7 py-4 font-semibold text-white transition hover:bg-orange-600"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#cc5b2b] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d]"
             >
               Open Full Calculator
-              <ArrowRight size={18} />
+              <ArrowRight size={16} />
             </Link>
 
             <Link
               to="/projects"
-              className="rounded-xl border border-slate-600 px-7 py-4 font-semibold text-white transition hover:border-slate-400 hover:bg-slate-900"
+              className="rounded-lg border border-bw-input-border bg-bw-surface px-6 py-3.5 text-sm font-medium text-bw-ink transition hover:bg-bw-card"
             >
               View Projects
             </Link>
           </div>
         </motion.div>
 
-        {/* Right Interactive Preview Card */}
+        {/* Elevated Obsidian Product Workbench (claude/retool chrome pattern) */}
         <motion.div
           className="lg:col-span-6"
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 24 }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.55 }}
         >
-          <div className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 shadow-2xl">
-            <div className="relative h-48 overflow-hidden sm:h-56">
+          <div className="rounded-2xl border border-[#2e2c29] bg-[#181715] text-[#faf9f5] shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
+            <div className="relative h-48 overflow-hidden rounded-t-2xl sm:h-52">
               <img
                 src={heroImage}
-                alt="BuildWise residential construction architecture"
-                className="h-full w-full object-cover"
+                alt="BuildWise architectural residence elevation"
+                className="h-full w-full object-cover opacity-85"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-transparent" />
-              <div className="absolute bottom-4 left-6 right-6 flex items-end justify-between">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#181715] via-[#181715]/45 to-transparent" />
+              <div className="absolute bottom-4 left-6 right-6 flex items-end justify-between gap-3">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-                    Instant Quick Preview
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-[#e8a55a]">
+                    Live Quick Estimate
                   </span>
-                  <div className="text-3xl font-extrabold text-white">
+                  <div className="mt-1 font-mono text-3xl font-semibold tabular-nums text-[#faf9f5]">
                     ₹ {preview.totalCost.toLocaleString("en-IN")}
                   </div>
                 </div>
-                <span className="rounded-lg bg-slate-950/80 px-3 py-1.5 text-xs font-medium text-slate-200">
+                <span className="rounded-full border border-[#2e2c29] bg-[#24221f]/90 px-3 py-1 font-mono text-xs text-[#cbccc4]">
                   {preview.duration}
                 </span>
               </div>
@@ -137,7 +138,7 @@ function Hero() {
                 <div>
                   <label
                     htmlFor="hero-area"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
                   >
                     Floor Area (sq.ft)
                   </label>
@@ -148,89 +149,79 @@ function Hero() {
                     max={100000}
                     value={quickArea}
                     onChange={(e) => setQuickArea(Number(e.target.value) || 0)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
+                    className="w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#faf9f5] focus:border-[#cc5b2b] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="hero-type"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
                   >
                     Construction Type
                   </label>
-                  <select
+                  <Select
                     id="hero-type"
+                    variant="dark"
                     value={quickType}
-                    onChange={(e) =>
-                      setQuickType(e.target.value as ConstructionType)
-                    }
-                    className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
-                  >
-                    {CONSTRUCTION_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => setQuickType(v as ConstructionType)}
+                    options={CONSTRUCTION_TYPES.map((t) => ({
+                      value: t,
+                      label: t,
+                    }))}
+                  />
                 </div>
 
                 <div>
                   <label
                     htmlFor="hero-quality"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
                   >
                     Quality Tier
                   </label>
-                  <select
+                  <Select
                     id="hero-quality"
+                    variant="dark"
                     value={quickQuality}
-                    onChange={(e) =>
-                      setQuickQuality(e.target.value as QualityType)
-                    }
-                    className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
-                  >
-                    {QUALITY_TYPES.map((q) => (
-                      <option key={q} value={q}>
-                        {q}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => setQuickQuality(v as QualityType)}
+                    options={QUALITY_TYPES.map((q) => ({
+                      value: q,
+                      label: q,
+                    }))}
+                  />
                 </div>
 
                 <div>
                   <label
                     htmlFor="hero-floors"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
                   >
                     Floors
                   </label>
-                  <select
+                  <Select
                     id="hero-floors"
-                    value={quickFloors}
-                    onChange={(e) =>
-                      setQuickFloors(Number(e.target.value) as FloorCount)
+                    variant="dark"
+                    value={String(quickFloors)}
+                    onChange={(v) =>
+                      setQuickFloors(Number(v) as FloorCount)
                     }
-                    className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none"
-                  >
-                    {FLOOR_OPTIONS.map((f) => (
-                      <option key={f} value={f}>
-                        {f} {f === 1 ? "Floor" : "Floors"}
-                      </option>
-                    ))}
-                  </select>
+                    options={FLOOR_OPTIONS.map((f) => ({
+                      value: String(f),
+                      label: `${f} ${f === 1 ? "Floor" : "Floors"}`,
+                    }))}
+                  />
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4 text-xs text-slate-400">
-                <span>
-                  Cement: {preview.materials.cement.toLocaleString("en-IN")} Bags ·
-                  Steel: {preview.materials.steel.toLocaleString("en-IN")} Kg
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#2e2c29] pt-4 font-mono text-xs text-[#a09d96]">
+                <span className="tabular-nums">
+                  Cement {preview.materials.cement.toLocaleString("en-IN")} Bags ·
+                  Steel {preview.materials.steel.toLocaleString("en-IN")} Kg
                 </span>
 
                 <Link
                   to={prefilledUrl}
-                  className="inline-flex items-center gap-1.5 font-semibold text-orange-400 transition hover:text-orange-300"
+                  className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-[#e8a55a] transition hover:text-[#faf9f5]"
                 >
                   Full BOQ &amp; PDF
                   <ArrowRight size={14} />

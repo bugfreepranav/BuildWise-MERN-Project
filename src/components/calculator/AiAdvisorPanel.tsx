@@ -145,36 +145,36 @@ function AiAdvisorPanel({
   };
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-slate-900 p-6 text-white shadow-xl md:p-8">
+    <section className="rounded-2xl border border-[#2e2c29] bg-[#181715] p-6 text-[#faf9f5] shadow-lg md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/20 text-orange-400">
-            <Sparkles size={20} />
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#2e2c29] bg-[#24221f] text-[#e8a55a]">
+            <Sparkles size={18} />
           </div>
           <div>
-            <h2 className="text-xl font-bold">
+            <h2 className="font-display text-2xl font-normal text-[#faf9f5]">
               AI Scope &amp; Budget Advisor
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#a09d96]">
               Natural-language project parser &amp; BOQ-grounded cost
               optimization
             </p>
           </div>
         </div>
 
-        <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-semibold text-orange-400">
+        <span className="rounded-full border border-[#2e2c29] bg-[#24221f] px-3 py-1 font-mono text-[11px] font-medium text-[#e8a55a]">
           {analysis?.mode === "ai+deterministic"
             ? "AI Narrative + Deterministic BOQ"
             : "Deterministic BOQ Engine"}
         </span>
       </div>
 
-      <form onSubmit={handleAnalyze} noValidate className="mt-5 space-y-4">
+      <form onSubmit={handleAnalyze} noValidate className="mt-6 space-y-4">
         <div className="grid gap-4 md:grid-cols-4">
           <div className="md:col-span-3">
             <label
               htmlFor="advisor-brief"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+              className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
             >
               Describe Your Project (Area, Floors, City, Budget)
             </label>
@@ -184,14 +184,14 @@ function AiAdvisorPanel({
               value={brief}
               onChange={(e) => setBrief(e.target.value)}
               placeholder="e.g. 1800 sq ft G+1 duplex villa in Ranchi within 65 lakh"
-              className="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white placeholder-slate-400 focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-4 py-3 text-sm text-[#faf9f5] placeholder-[#8e8b82] focus:border-[#cc5b2b] focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="advisor-budget"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400"
+              className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
             >
               Target Budget (₹, Optional)
             </label>
@@ -203,7 +203,7 @@ function AiAdvisorPanel({
               value={targetBudgetRaw}
               onChange={(e) => setTargetBudgetRaw(e.target.value)}
               placeholder="e.g. 6500000"
-              className="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white placeholder-slate-400 focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-4 py-3 font-mono text-sm tabular-nums text-[#faf9f5] placeholder-[#8e8b82] focus:border-[#cc5b2b] focus:outline-none"
             />
           </div>
         </div>
@@ -215,7 +215,7 @@ function AiAdvisorPanel({
                 key={sample}
                 type="button"
                 onClick={() => setBrief(sample)}
-                className="cursor-pointer rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs text-slate-300 transition hover:border-orange-500 hover:text-white"
+                className="cursor-pointer rounded-full border border-[#2e2c29] bg-[#24221f] px-3 py-1 text-xs text-[#cbccc4] transition hover:border-[#cc5b2b] hover:text-[#faf9f5]"
               >
                 {sample}
               </button>
@@ -225,35 +225,35 @@ function AiAdvisorPanel({
           <button
             type="submit"
             disabled={isLoading}
-            className="cursor-pointer rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:opacity-60"
+            className="cursor-pointer rounded-lg bg-[#cc5b2b] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#b2491d] disabled:opacity-60"
           >
             {isLoading ? "Analyzing..." : "Analyze & Optimize"}
           </button>
         </div>
 
         {errorMsg && (
-          <p role="alert" className="text-sm text-red-400">
+          <p role="alert" className="text-sm text-[#f28b82]">
             {errorMsg}
           </p>
         )}
       </form>
 
       {analysis && (
-        <div className="mt-6 space-y-5 border-t border-slate-800 pt-6">
+        <div className="mt-6 space-y-5 border-t border-[#2e2c29] pt-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <p className="max-w-3xl text-sm leading-6 text-slate-200">
+            <p className="max-w-3xl text-sm leading-6 text-[#cbccc4]">
               {analysis.advisory.summary}
             </p>
 
             {analysis.advisory.budgetStatus !== "none" &&
               analysis.advisory.targetBudgetInr !== undefined && (
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-medium tabular-nums ${
                     analysis.advisory.budgetStatus === "within"
-                      ? "bg-green-500/20 text-green-300"
+                      ? "bg-[#2f6f4e]/25 text-[#86efac]"
                       : analysis.advisory.budgetStatus === "tight"
-                        ? "bg-amber-500/20 text-amber-300"
-                        : "bg-red-500/20 text-red-300"
+                        ? "bg-[#e8a55a]/20 text-[#e8a55a]"
+                        : "bg-[#c0392b]/25 text-[#fca5a5]"
                   }`}
                 >
                   {analysis.advisory.budgetStatus === "within" ? (
@@ -279,22 +279,22 @@ function AiAdvisorPanel({
           </div>
 
           {analysis.narrative && (
-            <div className="rounded-2xl border border-orange-500/30 bg-slate-800/80 p-4 text-sm text-slate-100 whitespace-pre-line">
+            <div className="whitespace-pre-line rounded-xl border border-[#cc5b2b]/40 bg-[#24221f] p-4 text-sm text-[#faf9f5]">
               {analysis.narrative}
             </div>
           )}
 
           {analysis.parsedBrief && (
-            <div className="grid gap-3 rounded-2xl bg-slate-800/60 p-4 text-xs md:grid-cols-2">
+            <div className="grid gap-3 rounded-xl border border-[#2e2c29] bg-[#24221f] p-4 text-xs md:grid-cols-2">
               <div>
-                <div className="mb-1.5 font-semibold uppercase tracking-wide text-slate-400">
+                <div className="mb-1.5 font-mono uppercase tracking-wider text-[#a09d96]">
                   Extracted From Brief
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {analysis.parsedBrief.extractedFields.map((field) => (
                     <span
                       key={field}
-                      className="rounded-lg bg-slate-700 px-2.5 py-1 text-slate-100"
+                      className="rounded-md border border-[#3f3f3d] bg-[#181715] px-2.5 py-1 font-mono text-[11px] text-[#faf9f5]"
                     >
                       {field}
                     </span>
@@ -303,15 +303,15 @@ function AiAdvisorPanel({
               </div>
 
               <div>
-                <div className="mb-1.5 font-semibold uppercase tracking-wide text-slate-400">
+                <div className="mb-1.5 font-mono uppercase tracking-wider text-[#a09d96]">
                   Assumptions Applied
                 </div>
                 {analysis.parsedBrief.assumptions.length === 0 ? (
-                  <p className="text-slate-300">
+                  <p className="text-[#cbccc4]">
                     All core inputs extracted explicitly from your brief.
                   </p>
                 ) : (
-                  <ul className="list-inside list-disc space-y-1 text-slate-300">
+                  <ul className="list-inside list-disc space-y-1 text-[#cbccc4]">
                     {analysis.parsedBrief.assumptions.map((a) => (
                       <li key={a}>{a}</li>
                     ))}
@@ -322,14 +322,14 @@ function AiAdvisorPanel({
           )}
 
           <div>
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#a09d96]">
               Top Structural Material Cost Drivers
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
               {analysis.advisory.topDrivers.map((d) => (
                 <span
                   key={d}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-slate-200"
+                  className="rounded-lg border border-[#2e2c29] bg-[#24221f] px-3 py-1.5 font-mono text-[#faf9f5]"
                 >
                   {d}
                 </span>
@@ -339,25 +339,25 @@ function AiAdvisorPanel({
 
           {analysis.advisory.recommendations.length > 0 && (
             <div>
-              <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-[#a09d96]">
                 Verified Optimization Scenarios
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 {analysis.advisory.recommendations.map((rec) => (
                   <div
                     key={rec.id}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-700 bg-slate-800/80 p-4"
+                    className="flex flex-col justify-between rounded-xl border border-[#2e2c29] bg-[#24221f] p-4"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-semibold text-white">
+                        <h3 className="text-sm font-semibold text-[#faf9f5]">
                           {rec.title}
                         </h3>
                         <span
-                          className={`shrink-0 text-xs font-bold ${
+                          className={`shrink-0 font-mono text-xs font-semibold tabular-nums ${
                             rec.deltaInr <= 0
-                              ? "text-green-400"
-                              : "text-amber-300"
+                              ? "text-[#86efac]"
+                              : "text-[#e8a55a]"
                           }`}
                         >
                           {rec.deltaInr <= 0
@@ -367,13 +367,13 @@ function AiAdvisorPanel({
                             : `+₹ ${rec.deltaInr.toLocaleString("en-IN")}`}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs leading-5 text-slate-300">
+                      <p className="mt-1.5 text-xs leading-5 text-[#a09d96]">
                         {rec.description}
                       </p>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-700 pt-3 text-xs">
-                      <span className="font-semibold text-slate-200">
+                    <div className="mt-3 flex items-center justify-between border-t border-[#2e2c29] pt-3 text-xs">
+                      <span className="font-mono font-medium tabular-nums text-[#faf9f5]">
                         New Total: ₹{" "}
                         {rec.estimatedTotal.toLocaleString("en-IN")}
                       </span>
@@ -385,7 +385,7 @@ function AiAdvisorPanel({
                             rec.title
                           )
                         }
-                        className="inline-flex cursor-pointer items-center gap-1 font-semibold text-orange-400 hover:text-orange-300"
+                        className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#e8a55a] hover:text-[#faf9f5]"
                       >
                         Apply Scenario
                         <ArrowRight size={13} />
@@ -397,7 +397,7 @@ function AiAdvisorPanel({
             </div>
           )}
 
-          <p className="text-[11px] leading-4 text-slate-400">
+          <p className="text-[11px] leading-4 text-[#8e8b82]">
             {analysis.advisory.limitations.join(" ")}
           </p>
         </div>

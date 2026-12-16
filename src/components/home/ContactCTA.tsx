@@ -13,50 +13,50 @@ function ContactCTA({
   buttonLabel = "Contact Us",
 }: ContactCTAProps) {
   return (
-    <section className="bg-slate-900 py-20 text-white">
+    <section className="bg-bw-canvas py-20">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
           viewport={{ once: true, amount: 0.1 }}
-          className="rounded-3xl bg-gradient-to-r from-orange-500 to-orange-600 p-10 shadow-2xl"
+          className="rounded-2xl bg-[#cc5b2b] p-9 text-white md:p-12"
         >
-          <div className="grid items-center gap-10 md:grid-cols-2">
+          <div className="grid items-center gap-8 md:grid-cols-2">
             <div>
-              <span className="font-semibold uppercase tracking-wider">
+              <span className="font-mono text-xs font-medium uppercase tracking-widest text-[#faece6]">
                 Get Started Today
               </span>
 
-              <h2 className="mt-4 text-4xl font-bold leading-tight">
-                Ready to Build Your Dream Project?
+              <h2 className="mt-3 font-display text-4xl font-normal leading-tight text-white">
+                Ready to Scope Your Next Build?
               </h2>
 
-              <p className="mt-5 text-lg text-orange-100">
-                Get an accurate construction estimate and expert guidance for
-                your residential or commercial project.
+              <p className="mt-4 text-base leading-7 text-[#faf9f5]/90">
+                Prepare an itemized BOQ estimate online or speak with our team
+                about residential and commercial project planning.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-6">
-                <div className="flex items-center gap-3">
-                  <Phone size={22} />
+              <div className="mt-7 flex flex-wrap gap-6 font-mono text-xs text-white/95">
+                <div className="flex items-center gap-2">
+                  <Phone size={16} />
                   <span>{COMPANY.phone}</span>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Mail size={22} />
+                <div className="flex items-center gap-2">
+                  <Mail size={16} />
                   <span>{COMPANY.email}</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-center md:justify-end">
+            <div className="flex justify-start md:justify-end">
               <Link
                 to={to}
-                className="flex items-center gap-3 rounded-xl bg-white px-8 py-4 font-semibold text-orange-600 transition hover:scale-105"
+                className="inline-flex items-center gap-2.5 rounded-lg bg-[#181715] px-7 py-4 text-sm font-medium text-[#faf9f5] transition hover:bg-[#24221f]"
               >
                 {buttonLabel}
-                <ArrowRight size={20} />
+                <ArrowRight size={17} />
               </Link>
             </div>
           </div>

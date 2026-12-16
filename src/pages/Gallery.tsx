@@ -49,25 +49,30 @@ function Gallery() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <section className="bg-slate-900 py-16 text-white">
+    <div className="min-h-screen bg-bw-canvas">
+      <section className="border-b border-[#2e2c29] bg-[#181715] py-16 text-[#faf9f5]">
         <div className="mx-auto max-w-6xl px-6 text-center">
-          <h1 className="mb-4 text-5xl font-bold">Project Gallery</h1>
-          <p className="mx-auto max-w-2xl text-lg text-slate-300">
-            Click any architectural showcase to inspect project specs or launch a
+          <span className="font-mono text-xs uppercase tracking-widest text-[#e8a55a]">
+            Visual Index
+          </span>
+          <h1 className="mt-3 font-display text-5xl font-normal md:text-6xl">
+            Project Gallery
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base text-[#a09d96]">
+            Select any architectural showcase to inspect specs or launch a
             matching estimate.
           </p>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-2.5">
             {PROJECT_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => handleCategoryChange(cat)}
-                className={`cursor-pointer rounded-full px-5 py-2 text-sm font-semibold transition ${
+                className={`cursor-pointer rounded-full px-5 py-2 font-mono text-xs font-medium transition ${
                   category === cat
-                    ? "bg-orange-500 text-white"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    ? "bg-[#cc5b2b] text-white"
+                    : "border border-[#2e2c29] bg-[#24221f] text-[#cbccc4] hover:border-[#6c6a64] hover:text-white"
                 }`}
               >
                 {cat}
@@ -84,27 +89,27 @@ function Gallery() {
               key={item.id}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className="group relative cursor-pointer overflow-hidden rounded-3xl bg-white text-left shadow-lg transition hover:-translate-y-1"
+              className="group relative cursor-pointer overflow-hidden rounded-2xl border border-bw-border bg-bw-surface text-left transition hover:-translate-y-1"
             >
-              <div className="relative h-64 overflow-hidden">
+              <div className="relative h-60 overflow-hidden border-b border-bw-border">
                 <img
                   src={item.image}
                   alt={item.title}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-slate-950/80 px-3 py-1 text-xs font-semibold text-white">
+                <span className="absolute left-3.5 top-3.5 rounded-full border border-[#2e2c29] bg-[#181715]/90 px-3 py-1 font-mono text-[11px] font-medium text-[#faf9f5]">
                   {item.category}
                 </span>
               </div>
               <div className="p-5">
-                <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-orange-500">
-                  <MapPin size={14} />
+                <div className="mb-1 flex items-center gap-1.5 font-mono text-xs font-medium text-bw-accent">
+                  <MapPin size={13} />
                   <span>{item.location}</span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="font-sans text-lg font-semibold tracking-normal text-bw-ink">
                   {item.title}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 font-mono text-xs tabular-nums text-bw-muted">
                   {item.areaSqft.toLocaleString("en-IN")} sq.ft · {item.floors}{" "}
                   {item.floors === 1 ? "Floor" : "Floors"} · {item.budgetDisplay}
                 </p>
@@ -119,27 +124,27 @@ function Gallery() {
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#181715]/85 p-4 backdrop-blur-sm"
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+            className="relative max-w-3xl overflow-hidden rounded-2xl border border-bw-border bg-bw-surface shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               aria-label="Close gallery lightbox"
               onClick={() => setActiveIndex(null)}
-              className="absolute right-4 top-4 z-10 cursor-pointer rounded-full bg-slate-950/75 p-2 text-white transition hover:bg-slate-900"
+              className="absolute right-4 top-4 z-10 cursor-pointer rounded-full border border-[#2e2c29] bg-[#181715]/85 p-2 text-[#faf9f5] transition hover:bg-[#181715]"
             >
-              <X size={20} />
+              <X size={18} />
             </button>
 
-            <div className="relative bg-slate-900">
+            <div className="relative bg-[#181715]">
               <img
                 src={activeItem.image}
                 alt={activeItem.title}
-                className="max-h-[60vh] w-full object-cover"
+                className="max-h-[58vh] w-full object-cover"
               />
               {visibleItems.length > 1 && (
                 <>
@@ -152,9 +157,9 @@ function Gallery() {
                           visibleItems.length
                       )
                     }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-slate-950/70 p-2 text-white hover:bg-slate-900"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-[#2e2c29] bg-[#181715]/80 p-2 text-white hover:bg-[#181715]"
                   >
-                    <ChevronLeft size={22} />
+                    <ChevronLeft size={20} />
                   </button>
                   <button
                     type="button"
@@ -162,9 +167,9 @@ function Gallery() {
                     onClick={() =>
                       setActiveIndex((activeIndex + 1) % visibleItems.length)
                     }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-slate-950/70 p-2 text-white hover:bg-slate-900"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-[#2e2c29] bg-[#181715]/80 p-2 text-white hover:bg-[#181715]"
                   >
-                    <ChevronRight size={22} />
+                    <ChevronRight size={20} />
                   </button>
                 </>
               )}
@@ -172,22 +177,26 @@ function Gallery() {
 
             <div className="p-6 md:p-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">
+                <span className="rounded-full border border-bw-border bg-bw-card px-3 py-1 font-mono text-xs font-medium text-bw-ink">
                   {activeItem.category}
                 </span>
-                <span className="text-sm font-semibold text-slate-600">
+                <span className="font-mono text-xs font-medium text-bw-muted">
                   {activeItem.location}
                 </span>
               </div>
 
-              <h2 className="mt-3 text-2xl font-bold text-slate-900">
+              <h2 className="mt-3 font-display text-3xl font-normal text-bw-ink">
                 {activeItem.title}
               </h2>
-              <p className="mt-2 text-slate-600">{activeItem.description}</p>
+              <p className="mt-2 text-sm leading-6 text-bw-body">
+                {activeItem.description}
+              </p>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
-                <div className="text-sm text-slate-700">
-                  <strong>{activeItem.areaSqft.toLocaleString("en-IN")} sq.ft</strong>{" "}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-bw-border pt-5">
+                <div className="font-mono text-xs tabular-nums text-bw-body">
+                  <strong>
+                    {activeItem.areaSqft.toLocaleString("en-IN")} sq.ft
+                  </strong>{" "}
                   · {activeItem.floors}{" "}
                   {activeItem.floors === 1 ? "Floor" : "Floors"} ·{" "}
                   {activeItem.duration} ·{" "}
@@ -201,10 +210,10 @@ function Gallery() {
                     quality: activeItem.quality,
                     floors: activeItem.floors,
                   })}
-                  className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#cc5b2b] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#b2491d]"
                 >
                   Estimate Similar
-                  <ArrowRight size={16} />
+                  <ArrowRight size={15} />
                 </Link>
               </div>
             </div>

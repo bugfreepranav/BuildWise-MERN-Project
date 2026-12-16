@@ -67,26 +67,29 @@ function Login() {
   };
 
   return (
-    <div className="min-h-[80vh] bg-slate-100 px-4 py-16">
-      <div className="mx-auto max-w-md rounded-3xl bg-white p-8 shadow-xl md:p-10">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-slate-900">
+    <div className="bw-grid-paper min-h-[82vh] bg-bw-canvas px-4 py-16">
+      <div className="mx-auto max-w-md rounded-2xl border border-bw-border bg-bw-surface p-8 shadow-xs md:p-10">
+        <div className="mb-7 text-center">
+          <span className="font-mono text-xs uppercase tracking-widest text-bw-accent">
+            BuildWise Account
+          </span>
+          <h1 className="mt-2 font-display text-3xl font-normal text-bw-ink">
             {mode === "login" ? "Sign In to BuildWise" : "Create Account"}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-bw-muted">
             Save construction projects, sync BOQ estimates across devices, and
             manage revisions.
           </p>
         </div>
 
-        <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+        <div className="mb-6 grid grid-cols-2 rounded-lg border border-bw-border bg-bw-soft p-1">
           <button
             type="button"
             onClick={() => switchMode("login")}
-            className={`cursor-pointer rounded-lg py-2.5 text-sm font-semibold transition ${
+            className={`cursor-pointer rounded-md py-2 text-xs font-semibold transition ${
               mode === "login"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-bw-surface text-bw-ink shadow-2xs"
+                : "text-bw-muted hover:text-bw-ink"
             }`}
           >
             Sign In
@@ -94,10 +97,10 @@ function Login() {
           <button
             type="button"
             onClick={() => switchMode("register")}
-            className={`cursor-pointer rounded-lg py-2.5 text-sm font-semibold transition ${
+            className={`cursor-pointer rounded-md py-2 text-xs font-semibold transition ${
               mode === "register"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-bw-surface text-bw-ink shadow-2xs"
+                : "text-bw-muted hover:text-bw-ink"
             }`}
           >
             Create Account
@@ -107,17 +110,18 @@ function Login() {
         {!isBackendAvailable && (
           <div
             role="status"
-            className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-800"
+            className="mb-5 rounded-xl border border-[#e8a55a]/50 bg-bw-warn-soft p-3.5 text-xs text-bw-warn-ink"
           >
             Cloud API is currently offline. Start the Express + MongoDB server
-            (or configure <code>VITE_API_URL</code>) to sign in.
+            (or configure <code className="font-mono">VITE_API_URL</code>) to
+            sign in.
           </div>
         )}
 
         {serverError && (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+            className="mb-5 rounded-xl border border-[#c0392b]/30 bg-bw-danger-soft p-3.5 text-sm text-bw-danger"
           >
             {serverError}
           </div>
@@ -132,7 +136,7 @@ function Login() {
             <div>
               <label
                 htmlFor="login-email"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-bw-body"
               >
                 Email Address
               </label>
@@ -141,10 +145,10 @@ function Login() {
                 type="email"
                 placeholder="you@example.com"
                 {...loginForm.register("email")}
-                className="w-full rounded-xl border border-gray-300 p-3.5 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {loginForm.formState.errors.email && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="mt-1 text-xs text-bw-danger">
                   {loginForm.formState.errors.email.message}
                 </p>
               )}
@@ -153,7 +157,7 @@ function Login() {
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-bw-body"
               >
                 Password
               </label>
@@ -162,10 +166,10 @@ function Login() {
                 type="password"
                 placeholder="••••••••"
                 {...loginForm.register("password")}
-                className="w-full rounded-xl border border-gray-300 p-3.5 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {loginForm.formState.errors.password && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="mt-1 text-xs text-bw-danger">
                   {loginForm.formState.errors.password.message}
                 </p>
               )}
@@ -174,7 +178,7 @@ function Login() {
             <button
               type="submit"
               disabled={loginForm.formState.isSubmitting}
-              className="mt-2 w-full cursor-pointer rounded-xl bg-orange-500 py-3.5 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-60"
+              className="mt-2 w-full cursor-pointer rounded-lg bg-[#cc5b2b] py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d] disabled:opacity-60"
             >
               {loginForm.formState.isSubmitting ? "Signing In..." : "Sign In"}
             </button>
@@ -188,7 +192,7 @@ function Login() {
             <div>
               <label
                 htmlFor="reg-name"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-bw-body"
               >
                 Full Name
               </label>
@@ -197,10 +201,10 @@ function Login() {
                 type="text"
                 placeholder="Pranav Ranjan"
                 {...registerForm.register("name")}
-                className="w-full rounded-xl border border-gray-300 p-3.5 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {registerForm.formState.errors.name && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="mt-1 text-xs text-bw-danger">
                   {registerForm.formState.errors.name.message}
                 </p>
               )}
@@ -209,7 +213,7 @@ function Login() {
             <div>
               <label
                 htmlFor="reg-email"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-bw-body"
               >
                 Email Address
               </label>
@@ -218,10 +222,10 @@ function Login() {
                 type="email"
                 placeholder="you@example.com"
                 {...registerForm.register("email")}
-                className="w-full rounded-xl border border-gray-300 p-3.5 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {registerForm.formState.errors.email && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="mt-1 text-xs text-bw-danger">
                   {registerForm.formState.errors.email.message}
                 </p>
               )}
@@ -230,7 +234,7 @@ function Login() {
             <div>
               <label
                 htmlFor="reg-password"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-bw-body"
               >
                 Password (min 8 chars)
               </label>
@@ -239,10 +243,10 @@ function Login() {
                 type="password"
                 placeholder="Create a strong password"
                 {...registerForm.register("password")}
-                className="w-full rounded-xl border border-gray-300 p-3.5 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input p-3.5 text-sm text-bw-ink placeholder:text-bw-subtle focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
               {registerForm.formState.errors.password && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
+                <p role="alert" className="mt-1 text-xs text-bw-danger">
                   {registerForm.formState.errors.password.message}
                 </p>
               )}
@@ -251,7 +255,7 @@ function Login() {
             <button
               type="submit"
               disabled={registerForm.formState.isSubmitting}
-              className="mt-2 w-full cursor-pointer rounded-xl bg-orange-500 py-3.5 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-60"
+              className="mt-2 w-full cursor-pointer rounded-lg bg-[#cc5b2b] py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d] disabled:opacity-60"
             >
               {registerForm.formState.isSubmitting
                 ? "Creating Account..."

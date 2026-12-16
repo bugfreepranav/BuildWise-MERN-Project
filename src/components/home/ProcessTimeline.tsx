@@ -10,75 +10,81 @@ interface ProcessStep {
 
 const steps: readonly ProcessStep[] = [
   {
-    icon: <ClipboardList size={34} />,
+    icon: <ClipboardList size={26} />,
     title: "Planning",
     description:
-      "Understand client requirements, prepare estimates and finalize the project scope.",
+      "Capture footprint requirements, generate BOQ estimates, and lock project budget.",
   },
   {
-    icon: <PencilRuler size={34} />,
+    icon: <PencilRuler size={26} />,
     title: "Design",
     description:
-      "Create architectural plans, structural layouts and detailed construction drawings.",
+      "Produce architectural floor plans, structural grids, and MEP layouts.",
   },
   {
-    icon: <Hammer size={34} />,
+    icon: <Hammer size={26} />,
     title: "Construction",
     description:
-      "Execute the project using premium materials while maintaining quality standards.",
+      "Execute structural and finishing milestones with certified material grades.",
   },
   {
-    icon: <KeyRound size={34} />,
+    icon: <KeyRound size={26} />,
     title: "Handover",
     description:
-      "Final inspection, quality checks and successful delivery of the completed project.",
+      "Complete QA inspection, snag rectification, and final site delivery.",
   },
 ];
 
 function ProcessTimeline() {
   return (
-    <section className="bg-white py-20">
+    <section className="border-b border-bw-border bg-bw-canvas py-20">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="mb-16 text-center"
+          className="mb-14 text-center"
         >
-          <span className="font-semibold text-orange-500">OUR PROCESS</span>
+          <span className="font-mono text-xs font-medium uppercase tracking-widest text-bw-accent">
+            Our Process
+          </span>
 
-          <h2 className="mt-3 text-4xl font-bold text-slate-900">
-            How We Build Your Dream Project
+          <h2 className="mt-3 font-display text-4xl font-normal text-bw-ink md:text-5xl">
+            How We Take Projects From Brief To Handover
           </h2>
 
-          <p className="mx-auto mt-5 max-w-3xl text-lg text-slate-600">
-            A streamlined workflow that ensures every construction project is
-            completed efficiently, transparently and on schedule.
+          <p className="mx-auto mt-4 max-w-2xl text-base text-bw-body">
+            A structured four-stage workflow designed for predictability on
+            timeline and spend.
           </p>
         </motion.div>
 
-        <div className="grid gap-8 md:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-4">
           {steps.map((step, index) => (
             <motion.div
               key={step.title}
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.15 }}
+              transition={{ delay: index * 0.1 }}
               viewport={{ once: true }}
-              whileHover={{ y: -8 }}
-              className="rounded-3xl bg-slate-50 p-8 text-center shadow-lg"
+              className="rounded-2xl border border-bw-border bg-bw-card p-7"
             >
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-orange-100 text-orange-500">
-                {step.icon}
+              <div className="mb-5 flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-bw-border bg-bw-canvas text-bw-accent">
+                  {step.icon}
+                </div>
+                <span className="font-mono text-xs font-semibold text-bw-muted">
+                  STEP 0{index + 1}
+                </span>
               </div>
 
-              <div className="mb-3 text-sm font-bold text-orange-500">
-                STEP {index + 1}
-              </div>
-
-              <h3 className="mb-4 text-2xl font-bold">{step.title}</h3>
-              <p className="text-slate-600">{step.description}</p>
+              <h3 className="mb-2 text-xl font-semibold text-bw-ink">
+                {step.title}
+              </h3>
+              <p className="text-sm leading-6 text-bw-body">
+                {step.description}
+              </p>
             </motion.div>
           ))}
         </div>

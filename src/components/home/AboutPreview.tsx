@@ -10,55 +10,59 @@ interface HighlightCard {
 
 const cards: readonly HighlightCard[] = [
   {
-    icon: <Building2 size={42} />,
+    icon: <Building2 size={28} />,
     title: "500+ Projects",
     text: "Successfully completed residential and commercial construction projects.",
   },
   {
-    icon: <Users size={42} />,
+    icon: <Users size={28} />,
     title: "Expert Team",
-    text: "Experienced architects, engineers and construction professionals.",
+    text: "Experienced architects, structural engineers, and site managers.",
   },
   {
-    icon: <Award size={42} />,
+    icon: <Award size={28} />,
     title: "Quality Guaranteed",
-    text: "Premium materials and transparent project management from start to finish.",
+    text: "Certified materials and transparent BOQ accountability from day one.",
   },
 ];
 
 function AboutPreview() {
   return (
-    <section className="bg-white py-20">
+    <section className="border-b border-bw-border bg-bw-canvas py-20">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
           viewport={{ once: true }}
           className="text-center"
         >
-          <h2 className="text-4xl font-bold text-slate-900">
-            Building Trust Through Excellence
+          <span className="font-mono text-xs font-medium uppercase tracking-widest text-bw-accent">
+            Why BuildWise
+          </span>
+          <h2 className="mt-3 font-display text-4xl font-normal text-bw-ink md:text-5xl">
+            Building Trust Through Architectural Precision
           </h2>
-
-          <p className="mx-auto mt-6 max-w-3xl text-lg text-slate-600">
-            BuildWise combines modern technology with construction expertise to
-            simplify project estimation, planning and execution.
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-bw-body">
+            Combining structural domain rules with modern cost intelligence to
+            simplify pre-construction estimation and budgeting.
           </p>
         </motion.div>
 
-        <div className="mt-16 grid gap-8 md:grid-cols-3">
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
           {cards.map((card) => (
             <motion.div
               key={card.title}
-              whileHover={{ y: -8 }}
-              className="rounded-3xl bg-slate-50 p-8 text-center shadow-lg"
+              whileHover={{ y: -4 }}
+              className="rounded-2xl border border-bw-border bg-bw-card p-8 transition"
             >
-              <div className="mb-5 flex justify-center text-orange-500">
+              <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bw-border bg-bw-canvas text-bw-accent">
                 {card.icon}
               </div>
-              <h3 className="mb-3 text-2xl font-bold">{card.title}</h3>
-              <p className="text-slate-600">{card.text}</p>
+              <h3 className="mb-2 text-xl font-semibold text-bw-ink">
+                {card.title}
+              </h3>
+              <p className="text-sm leading-6 text-bw-body">{card.text}</p>
             </motion.div>
           ))}
         </div>

@@ -6,6 +6,7 @@ import type { EstimateResult } from "../../utils/estimator";
 import CostPieChart from "./CostPieChart";
 import DownloadPDF from "./DownloadPDF";
 import MaterialBarChart from "./MaterialBarChart";
+import Select from "../common/Select";
 
 export interface SaveEstimateOptions {
   label?: string;
@@ -60,105 +61,122 @@ function ResultCard({
   };
 
   return (
-    <div className="mt-10 space-y-8 rounded-3xl bg-slate-100 p-6 shadow-lg md:p-8">
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end">
+    <div className="min-w-0 space-y-5 rounded-2xl border border-bw-border bg-bw-soft p-4 sm:space-y-6 sm:p-6 md:p-8">
+      <div className="flex flex-col justify-between gap-4 border-b border-bw-border pb-6 md:flex-row md:items-end">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">
+          <span className="font-mono text-xs uppercase tracking-widest text-bw-muted">
             Estimated Project Cost
-          </h2>
-          <div className="mt-2 text-4xl font-extrabold text-green-600 md:text-5xl">
+          </span>
+          <div className="mt-2 font-mono text-3xl font-semibold tabular-nums whitespace-nowrap text-bw-success sm:text-4xl md:text-5xl">
             ₹ {totalCost.toLocaleString("en-IN")}
           </div>
           {contingencyCost > 0 && (
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 font-mono text-xs tabular-nums text-bw-muted">
               Base: ₹ {baseCost.toLocaleString("en-IN")} + 5% Contingency: ₹{" "}
               {contingencyCost.toLocaleString("en-IN")}
             </p>
           )}
         </div>
 
-        <div className="rounded-2xl bg-white px-5 py-3 shadow-sm">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-bw-border bg-bw-surface px-5 py-3">
+          <div className="font-mono text-[10px] font-medium uppercase tracking-wider text-bw-muted">
             {isCustomRate ? "Custom Rate" : "Indicative Rate"}
           </div>
-          <div className="text-xl font-bold text-slate-900">
+          <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-bw-ink">
             ₹ {effectiveRatePerSqft.toLocaleString("en-IN")} / sq.ft
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-6 shadow">
-        <h3 className="mb-4 text-xl font-bold text-slate-900">
+      <div className="rounded-2xl border border-bw-border bg-bw-surface p-4 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold text-bw-ink">
           Project Parameters
         </h3>
         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <strong>Footprint Area:</strong> {area.toLocaleString("en-IN")}{" "}
-            sq.ft
+            <span className="text-bw-muted">Footprint Area:</span>{" "}
+            <strong className="font-mono tabular-nums text-bw-ink">
+              {area.toLocaleString("en-IN")} sq.ft
+            </strong>
           </div>
           <div>
-            <strong>Total Built-up:</strong>{" "}
-            {totalArea.toLocaleString("en-IN")} sq.ft
+            <span className="text-bw-muted">Total Built-up:</span>{" "}
+            <strong className="font-mono tabular-nums text-bw-ink">
+              {totalArea.toLocaleString("en-IN")} sq.ft
+            </strong>
           </div>
           <div>
-            <strong>Floors:</strong> {floors}
+            <span className="text-bw-muted">Floors:</span>{" "}
+            <strong className="font-mono tabular-nums text-bw-ink">
+              {floors}
+            </strong>
           </div>
           <div>
-            <strong>Type:</strong> {type}
+            <span className="text-bw-muted">Type:</span>{" "}
+            <strong className="text-bw-ink">{type}</strong>
           </div>
           <div>
-            <strong>Quality Tier:</strong> {quality}
+            <span className="text-bw-muted">Quality Tier:</span>{" "}
+            <strong className="text-bw-ink">{quality}</strong>
           </div>
           <div>
-            <strong>Location Tier:</strong> {locationTier}
+            <span className="text-bw-muted">Location Tier:</span>{" "}
+            <strong className="text-bw-ink">{locationTier}</strong>
           </div>
           <div>
-            <strong>Est. Duration:</strong> {duration}
+            <span className="text-bw-muted">Est. Duration:</span>{" "}
+            <strong className="font-mono text-bw-ink">{duration}</strong>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-6 shadow">
+      <div className="min-w-0 rounded-2xl border border-bw-border bg-bw-surface p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xl font-bold text-slate-900">
+          <h3 className="text-lg font-semibold text-bw-ink">
             Bill of Quantities (Material Breakdown)
           </h3>
-          <span className="text-sm font-semibold text-orange-600">
+          <span className="font-mono text-xs font-semibold tabular-nums text-bw-accent">
             Materials Subtotal: ₹{" "}
             {costBreakdown.materials.toLocaleString("en-IN")}
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <div className="min-w-0 overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-3 pr-4 font-semibold">Item</th>
-                <th className="py-3 pr-4 font-semibold">Quantity</th>
-                <th className="py-3 pr-4 font-semibold">Unit Rate</th>
-                <th className="py-3 text-right font-semibold">Est. Cost</th>
+              <tr className="border-b border-bw-border font-mono text-[11px] uppercase tracking-wider text-bw-muted sm:text-xs">
+                <th className="py-2.5 pr-3 font-medium sm:py-3 sm:pr-4">Item</th>
+                <th className="py-2.5 pr-3 font-medium whitespace-nowrap sm:py-3 sm:pr-4">
+                  Quantity
+                </th>
+                <th className="py-2.5 pr-3 font-medium whitespace-nowrap sm:py-3 sm:pr-4">
+                  Unit Rate
+                </th>
+                <th className="py-2.5 text-right font-medium whitespace-nowrap sm:py-3">
+                  Est. Cost
+                </th>
               </tr>
             </thead>
             <tbody>
               {boqItems.map((item) => (
                 <tr
                   key={item.key}
-                  className="border-b border-slate-100 last:border-none"
+                  className="border-b border-bw-border-subtle last:border-none"
                 >
-                  <td className="py-3 pr-4 font-medium text-slate-900">
+                  <td className="py-2.5 pr-3 font-medium text-bw-ink sm:py-3 sm:pr-4">
                     {item.label}
                   </td>
-                  <td className="py-3 pr-4 text-slate-700">
+                  <td className="py-2.5 pr-3 font-mono text-xs tabular-nums whitespace-nowrap text-bw-body sm:py-3 sm:pr-4">
                     {item.quantity !== null
                       ? `${item.quantity.toLocaleString("en-IN")} ${item.unit}`
                       : item.unit}
                   </td>
-                  <td className="py-3 pr-4 text-slate-700">
+                  <td className="py-2.5 pr-3 font-mono text-xs tabular-nums whitespace-nowrap text-bw-body sm:py-3 sm:pr-4">
                     {item.unitRate !== null
                       ? `₹ ${item.unitRate.toLocaleString("en-IN")} / ${item.unit}`
                       : "—"}
                   </td>
-                  <td className="py-3 text-right font-semibold text-slate-900">
+                  <td className="py-2.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap text-bw-ink sm:py-3">
                     ₹ {item.cost.toLocaleString("en-IN")}
                   </td>
                 </tr>
@@ -168,8 +186,8 @@ function ResultCard({
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-6 shadow">
-        <h3 className="mb-4 text-xl font-bold text-slate-900">
+      <div className="min-w-0 rounded-2xl border border-bw-border bg-bw-surface p-4 sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold text-bw-ink">
           Side-by-Side Quality Tier Comparison
         </h3>
         <div className="grid gap-4 md:grid-cols-3">
@@ -178,31 +196,44 @@ function ResultCard({
             return (
               <div
                 key={tier.quality}
-                className={`rounded-2xl border p-5 transition ${
+                className={`min-w-0 rounded-xl border p-4 transition sm:p-5 ${
                   isSelected
-                    ? "border-orange-500 bg-orange-50/60 shadow-sm"
-                    : "border-slate-200 bg-slate-50"
+                    ? "border-[#2e2c29] bg-[#181715] text-[#faf9f5] dark:border-[#cc5b2b] dark:bg-[#24221f]"
+                    : "border-bw-border bg-bw-canvas text-bw-ink"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold text-slate-900">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-xl font-medium">
                     {tier.quality}
                   </span>
                   {isSelected && (
-                    <span className="rounded-full bg-orange-500 px-2.5 py-0.5 text-xs font-semibold text-white">
+                    <span className="rounded-full bg-[#cc5b2b] px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-white">
                       Selected
                     </span>
                   )}
                 </div>
-                <div className="mt-2 text-2xl font-extrabold text-slate-900">
+                <div className="mt-2 font-mono text-xl font-semibold tabular-nums whitespace-nowrap sm:text-2xl">
                   ₹ {tier.totalCost.toLocaleString("en-IN")}
                 </div>
-                <div className="mt-1 text-sm text-slate-600">
-                  ₹ {tier.effectiveRatePerSqft.toLocaleString("en-IN")} / sq.ft
-                  · {tier.duration}
+                <div
+                  className={`mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-xs tabular-nums ${
+                    isSelected ? "text-[#a09d96]" : "text-bw-muted"
+                  }`}
+                >
+                  <span className="whitespace-nowrap">
+                    ₹ {tier.effectiveRatePerSqft.toLocaleString("en-IN")} / sq.ft
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="whitespace-nowrap">{tier.duration}</span>
                 </div>
-                <div className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600">
-                  Cement: {tier.cementBags.toLocaleString("en-IN")} Bags · Steel:{" "}
+                <div
+                  className={`mt-3 border-t pt-3 font-mono text-[11px] tabular-nums ${
+                    isSelected
+                      ? "border-[#2e2c29] text-[#cbccc4] dark:border-[#383530]"
+                      : "border-bw-border text-bw-muted"
+                  }`}
+                >
+                  Cement {tier.cementBags.toLocaleString("en-IN")} Bags · Steel{" "}
                   {tier.steelKg.toLocaleString("en-IN")} Kg
                 </div>
               </div>
@@ -211,18 +242,18 @@ function ResultCard({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-2">
         <CostPieChart costBreakdown={costBreakdown} chartRef={pieChartRef} />
         <MaterialBarChart boqItems={boqItems} chartRef={barChartRef} />
       </div>
 
       {onSave && isCloudSignedIn && (
-        <div className="rounded-2xl bg-white p-5 shadow">
+        <div className="rounded-2xl border border-bw-border bg-bw-surface p-5">
           <div className="grid gap-3 md:grid-cols-2">
             <div>
               <label
                 htmlFor="save-est-label"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-bw-muted"
               >
                 Estimate Label (Optional)
               </label>
@@ -232,50 +263,49 @@ function ResultCard({
                 placeholder="e.g. Phase 1 Structural Quote"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-bw-input-border bg-bw-input px-3.5 py-2.5 text-sm text-bw-ink focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="save-est-project"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-bw-muted"
               >
                 Assign to Project (Optional)
               </label>
-              <select
+              <Select
                 id="save-est-project"
                 value={projectId}
-                onChange={(e) => setProjectId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
-              >
-                <option value="">Standalone Estimate</option>
-                {projects.map((p) => (
-                  <option key={p._id} value={p._id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setProjectId}
+                options={[
+                  { value: "", label: "Standalone Estimate" },
+                  ...projects.map((p) => ({
+                    value: p._id,
+                    label: p.name,
+                  })),
+                ]}
+              />
             </div>
           </div>
         </div>
       )}
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-bw-muted">
         Disclaimer: Estimates use indicative baseline market rates and standard
         thumb-rules for preliminary planning only; request a site survey for a
         binding contractor BOQ.
       </p>
 
-      <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+      <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
         {onSave && (
           <button
             type="button"
             disabled={isSaving}
             onClick={handleSaveClick}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-7 py-4 font-semibold text-slate-900 transition hover:bg-slate-900 hover:text-white disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-bw-ink bg-bw-surface px-6 py-3.5 text-sm font-medium text-bw-ink transition hover:bg-bw-ink hover:text-bw-canvas disabled:opacity-60"
           >
-            <Bookmark size={18} />
+            <Bookmark size={16} />
             {isSaving
               ? "Saving..."
               : isCloudSignedIn

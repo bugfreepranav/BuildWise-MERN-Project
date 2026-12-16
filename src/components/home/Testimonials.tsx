@@ -12,58 +12,68 @@ const testimonials: readonly TestimonialItem[] = [
     name: "Rahul Sharma",
     role: "Home Owner",
     review:
-      "BuildWise gave us an accurate construction estimate and helped us plan our budget perfectly. The interface is simple and very useful.",
+      "BuildWise gave us a realistic construction estimate and helped us align our floor plan with our actual budget.",
   },
   {
     name: "Priya Verma",
     role: "Architect",
     review:
-      "A clean and professional platform. The cost calculator and material estimation features are extremely impressive.",
+      "Clean, transparent, and fast. The itemized BOQ breakdown and tier comparison make client scoping effortless.",
   },
   {
     name: "Amit Kumar",
     role: "Builder",
     review:
-      "This tool saves a lot of time during project planning. The PDF report and charts make it even more useful.",
+      "Saves hours during preliminary site discussions. Exporting the proposal PDF with charts makes client approvals much smoother.",
   },
 ];
 
 function Testimonials() {
   return (
-    <section className="bg-white py-20">
+    <section className="border-b border-bw-border bg-bw-canvas py-20">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mb-14 text-center">
-          <span className="font-semibold uppercase text-orange-500">
+          <span className="font-mono text-xs font-medium uppercase tracking-widest text-bw-accent">
             Testimonials
           </span>
 
-          <h2 className="mt-3 text-4xl font-bold text-slate-900">
-            What Our Clients Say
+          <h2 className="mt-3 font-display text-4xl font-normal text-bw-ink md:text-5xl">
+            Trusted Across Owners &amp; Builders
           </h2>
 
-          <p className="mx-auto mt-4 max-w-3xl text-lg text-slate-600">
-            Trusted by homeowners, architects and builders for accurate project
-            planning and construction estimation.
+          <p className="mx-auto mt-4 max-w-2xl text-base text-bw-body">
+            Used by homeowners, architects, and contractors during early project
+            scoping.
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-3">
           {testimonials.map((item) => (
             <motion.div
               key={item.name}
-              whileHover={{ y: -8 }}
-              className="rounded-3xl bg-slate-50 p-8 shadow-lg"
+              whileHover={{ y: -4 }}
+              className="flex flex-col justify-between rounded-2xl border border-bw-border bg-bw-soft p-7"
             >
-              <div className="mb-5 flex text-orange-500">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={20} fill="currentColor" />
-                ))}
+              <div>
+                <div className="mb-4 flex gap-1 text-bw-accent">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} size={16} fill="currentColor" />
+                  ))}
+                </div>
+
+                <p className="mb-6 font-display text-lg italic leading-relaxed text-bw-body-strong">
+                  &ldquo;{item.review}&rdquo;
+                </p>
               </div>
 
-              <p className="mb-6 italic text-slate-600">"{item.review}"</p>
-
-              <h3 className="text-xl font-bold text-slate-900">{item.name}</h3>
-              <p className="text-orange-500">{item.role}</p>
+              <div className="border-t border-bw-border pt-4">
+                <h3 className="text-base font-semibold text-bw-ink">
+                  {item.name}
+                </h3>
+                <p className="font-mono text-xs uppercase tracking-wider text-bw-muted">
+                  {item.role}
+                </p>
+              </div>
             </motion.div>
           ))}
         </div>
