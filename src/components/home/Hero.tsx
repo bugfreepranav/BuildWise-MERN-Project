@@ -4,6 +4,8 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "../../assets/images/hero.webp";
 import Select from "../common/Select";
+import Counter from "../reactbits/Counter";
+import ScrubField from "../reactbits/ScrubField";
 import {
   COMPANY,
   CONSTRUCTION_TYPES,
@@ -124,7 +126,11 @@ function Hero() {
                     Live Quick Estimate
                   </span>
                   <div className="mt-1 font-mono text-3xl font-semibold tabular-nums text-[#faf9f5]">
-                    ₹ {preview.totalCost.toLocaleString("en-IN")}
+                    <Counter
+                      value={preview.totalCost}
+                      locale="en-IN"
+                      prefix="₹ "
+                    />
                   </div>
                 </div>
                 <span className="rounded-full border border-[#2e2c29] bg-[#24221f]/90 px-3 py-1 font-mono text-xs text-[#cbccc4]">
@@ -140,16 +146,17 @@ function Hero() {
                     htmlFor="hero-area"
                     className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
                   >
-                    Floor Area (sq.ft)
+                    Floor Area (Drag or Type)
                   </label>
-                  <input
+                  <ScrubField
                     id="hero-area"
-                    type="number"
-                    min={100}
-                    max={100000}
                     value={quickArea}
-                    onChange={(e) => setQuickArea(Number(e.target.value) || 0)}
-                    className="w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-3.5 py-2.5 font-mono text-sm tabular-nums text-[#faf9f5] focus:border-[#cc5b2b] focus:outline-none"
+                    onChange={setQuickArea}
+                    min={100}
+                    max={15000}
+                    step={50}
+                    suffix="sq.ft"
+                    variant="dark"
                   />
                 </div>
 

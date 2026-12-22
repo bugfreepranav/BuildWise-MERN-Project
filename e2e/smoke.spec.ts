@@ -11,9 +11,14 @@ test("home quick preview prefills calculator and computes differentiated estimat
   await page.getByRole("option", { name: "Commercial" }).click();
   await expect(page.getByText("₹ 80,43,750")).toBeVisible();
 
+  await page.locator("#hero-area").focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator("#hero-area")).toHaveValue("1550");
+  await expect(page.getByText("₹ 83,11,875")).toBeVisible();
+
   await page.getByRole("link", { name: /Full BOQ/i }).click();
   await expect(page).toHaveURL(/\/calculator\?/);
-  await expect(page.getByText("₹ 80,43,750")).toBeVisible();
+  await expect(page.getByText("₹ 83,11,875")).toBeVisible();
   await expect(page.getByText("Side-by-Side Quality Tier Comparison")).toBeVisible();
 });
 

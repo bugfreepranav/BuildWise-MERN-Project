@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { STATS } from "../../utils/constants";
+import CountUp from "../reactbits/CountUp";
 
 function Stats() {
   return (
@@ -19,7 +20,18 @@ function Stats() {
                 0{index + 1} / Track Record
               </div>
               <div className="mt-3 font-display text-5xl font-normal tabular-nums text-bw-accent">
-                {item.value}
+                {(() => {
+                  const match = item.value.match(/^(\d+)(.*)$/);
+                  return match ? (
+                    <CountUp
+                      to={Number(match[1])}
+                      suffix={match[2]}
+                      duration={1.1}
+                    />
+                  ) : (
+                    item.value
+                  );
+                })()}
               </div>
               <h3 className="mt-2 text-lg font-semibold text-bw-ink">
                 {item.title}

@@ -7,6 +7,8 @@ import CostPieChart from "./CostPieChart";
 import DownloadPDF from "./DownloadPDF";
 import MaterialBarChart from "./MaterialBarChart";
 import Select from "../common/Select";
+import Counter from "../reactbits/Counter";
+import SpotlightCard from "../reactbits/SpotlightCard";
 
 export interface SaveEstimateOptions {
   label?: string;
@@ -68,7 +70,7 @@ function ResultCard({
             Estimated Project Cost
           </span>
           <div className="mt-2 font-mono text-3xl font-semibold tabular-nums whitespace-nowrap text-bw-success sm:text-4xl md:text-5xl">
-            ₹ {totalCost.toLocaleString("en-IN")}
+            <Counter value={totalCost} locale="en-IN" prefix="₹ " />
           </div>
           {contingencyCost > 0 && (
             <p className="mt-2 font-mono text-xs tabular-nums text-bw-muted">
@@ -194,8 +196,13 @@ function ResultCard({
           {tierComparison.map((tier) => {
             const isSelected = !isCustomRate && tier.quality === quality;
             return (
-              <div
+              <SpotlightCard
                 key={tier.quality}
+                spotlightColor={
+                  isSelected
+                    ? "rgba(232, 165, 90, 0.2)"
+                    : "rgba(204, 91, 43, 0.14)"
+                }
                 className={`min-w-0 rounded-xl border p-4 transition sm:p-5 ${
                   isSelected
                     ? "border-[#2e2c29] bg-[#181715] text-[#faf9f5] dark:border-[#cc5b2b] dark:bg-[#24221f]"
@@ -236,7 +243,7 @@ function ResultCard({
                   Cement {tier.cementBags.toLocaleString("en-IN")} Bags · Steel{" "}
                   {tier.steelKg.toLocaleString("en-IN")} Kg
                 </div>
-              </div>
+              </SpotlightCard>
             );
           })}
         </div>

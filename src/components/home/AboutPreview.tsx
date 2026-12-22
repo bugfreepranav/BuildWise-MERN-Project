@@ -1,6 +1,7 @@
 import { Building2, Users, Award } from "lucide-react";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import SpotlightCard from "../reactbits/SpotlightCard";
 
 interface HighlightCard {
   icon: ReactNode;
@@ -51,18 +52,19 @@ function AboutPreview() {
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {cards.map((card) => (
-            <motion.div
-              key={card.title}
-              whileHover={{ y: -4 }}
-              className="rounded-2xl border border-bw-border bg-bw-card p-8 transition"
-            >
-              <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bw-border bg-bw-canvas text-bw-accent">
-                {card.icon}
-              </div>
-              <h3 className="mb-2 text-xl font-semibold text-bw-ink">
-                {card.title}
-              </h3>
-              <p className="text-sm leading-6 text-bw-body">{card.text}</p>
+            <motion.div key={card.title} whileHover={{ y: -4 }}>
+              <SpotlightCard
+                spotlightColor="rgba(204, 91, 43, 0.14)"
+                className="h-full rounded-2xl border border-bw-border bg-bw-card p-8 transition"
+              >
+                <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-bw-border bg-bw-canvas text-bw-accent">
+                  {card.icon}
+                </div>
+                <h3 className="mb-2 text-xl font-semibold text-bw-ink">
+                  {card.title}
+                </h3>
+                <p className="text-sm leading-6 text-bw-body">{card.text}</p>
+              </SpotlightCard>
             </motion.div>
           ))}
         </div>
