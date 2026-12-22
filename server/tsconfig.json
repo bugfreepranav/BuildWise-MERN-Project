@@ -12,9 +12,10 @@
     "noFallthroughCasesInSwitch": true,
     "esModuleInterop": true,
     "paths": {
-      "zod": ["./node_modules/zod"],
+      "zod": ["./node_modules/zod/index.d.ts"],
       "zod/*": ["./node_modules/zod/*"]
     }
   },
-  "include": ["src", "../shared"]
+  "include": ["src", "../shared"],
+  "exclude": ["../shared/**/*.test.ts"]
 }
