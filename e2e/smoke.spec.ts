@@ -109,3 +109,38 @@ test("theme switcher toggles Light, Dark, and System modes with reload persisten
     "rgb(17, 16, 15)"
   );
 });
+
+test("login retry button rechecks API and advisor surfaces non-unavailable server errors", async ({
+  page,
+}) => {
+  let meCalls = 0;
+  await page.route("**/api/auth/me", async (route) => {
+    meCalls += 1;
+    await route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Service unavailable" }),
+    });
+  });
+
+  await page.goto("/login");
+  await expect(page.getByText(/Cloud API is currently offline/i)).toBeVisible();
+  const beforeRetry = meCalls;
+  await page.getByRole("button", { name: "Retry connection" }).click();
+  await expect.poll(() => meCalls).toBeGreaterThan(beforeRetry);
+
+  await page.route("**/api/advisor/analyze", async (route) => {
+    await route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Advisor overloaded" }),
+    });
+  });
+
+  await page.goto("/calculator");
+  await page
+    .locator("#advisor-brief")
+    .fill("1500 sq ft residential house in Ranchi");
+  await page.getByRole("button", { name: "Analyze & Optimize" }).click();
+  await expect(page.getByRole("alert")).toContainText("Advisor overloaded");
+});

@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import type { Chart as ChartJS } from "chart.js";
 import { toast } from "react-toastify";
 import type { EstimateResult } from "../../utils/estimator";
@@ -14,7 +14,11 @@ function formatRs(amount: number): string {
 }
 
 function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
+  const [isGenerating, setIsGenerating] = useState(false);
+
   const generatePDF = async () => {
+    if (isGenerating) return;
+    setIsGenerating(true);
     try {
       const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
         import("jspdf"),
@@ -26,12 +30,12 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
       lastAutoTable?: { finalY?: number };
     };
 
-    // Header Banner
-    doc.setFillColor(15, 23, 42);
+    // Header Banner (DESIGN.md obsidian #181715 + terracotta #cc5b2b)
+    doc.setFillColor(24, 23, 21);
     doc.rect(0, 0, 210, 34, "F");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(20);
-    doc.setTextColor(249, 115, 22);
+    doc.setTextColor(204, 91, 43);
     doc.text("BUILDWISE", 14, 15);
 
     doc.setFont("helvetica", "normal");
@@ -91,7 +95,7 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
         ],
       ],
       theme: "grid",
-      headStyles: { fillColor: [249, 115, 22], textColor: 255 },
+      headStyles: { fillColor: [204, 91, 43], textColor: 255 },
       styles: { fontSize: 9, cellPadding: 2.5 },
     });
 
@@ -115,7 +119,7 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
       head: [["Cost Category", "Estimated Amount"]],
       body: costRows,
       theme: "striped",
-      headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+      headStyles: { fillColor: [24, 23, 21], textColor: 255 },
       styles: { fontSize: 9, cellPadding: 2.5 },
       columnStyles: { 1: { halign: "right" } },
     });
@@ -135,7 +139,7 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
         formatRs(item.cost),
       ]),
       theme: "striped",
-      headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+      headStyles: { fillColor: [24, 23, 21], textColor: 255 },
       styles: { fontSize: 9, cellPadding: 2.5 },
       columnStyles: { 3: { halign: "right" } },
     });
@@ -144,7 +148,7 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
     doc.addPage();
     doc.setFont("helvetica", "bold");
     doc.setFontSize(14);
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(24, 23, 21);
     doc.text("Quality Tier Comparison & Visual Summary", 14, 18);
 
     autoTable(doc, {
@@ -159,7 +163,7 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
         `${t.steelKg.toLocaleString("en-IN")} Kg`,
       ]),
       theme: "grid",
-      headStyles: { fillColor: [249, 115, 22], textColor: 255 },
+      headStyles: { fillColor: [204, 91, 43], textColor: 255 },
       styles: { fontSize: 9, cellPadding: 2.5 },
     });
 
@@ -193,16 +197,19 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
     toast.success("Estimate PDF downloaded.");
     } catch {
       toast.error("Unable to generate PDF proposal. Please try again.");
+    } finally {
+      setIsGenerating(false);
     }
   };
 
   return (
     <button
       type="button"
+      disabled={isGenerating}
       onClick={generatePDF}
-      className="cursor-pointer rounded-lg bg-[#cc5b2b] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d]"
+      className="cursor-pointer rounded-lg bg-[#cc5b2b] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d] disabled:cursor-not-allowed disabled:opacity-60"
     >
-      📄 Download Proposal PDF
+      {isGenerating ? "Generating PDF..." : "Download Proposal PDF"}
     </button>
   );
 }

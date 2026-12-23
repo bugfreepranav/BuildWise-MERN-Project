@@ -15,7 +15,13 @@ import { ApiError } from "../services/api";
 function Login() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [serverError, setServerError] = useState<string | null>(null);
-  const { user, isBackendAvailable, login, register: registerUser } = useAuth();
+  const {
+    user,
+    isBackendAvailable,
+    recheckBackend,
+    login,
+    register: registerUser,
+  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from =
@@ -110,11 +116,20 @@ function Login() {
         {!isBackendAvailable && (
           <div
             role="status"
-            className="mb-5 rounded-xl border border-[#e8a55a]/50 bg-bw-warn-soft p-3.5 text-xs text-bw-warn-ink"
+            className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e8a55a]/50 bg-bw-warn-soft p-3.5 text-xs text-bw-warn-ink"
           >
-            Cloud API is currently offline. Start the Express + MongoDB server
-            (or configure <code className="font-mono">VITE_API_URL</code>) to
-            sign in.
+            <span>
+              Cloud API is currently offline. Start the Express + MongoDB server
+              (or configure <code className="font-mono">VITE_API_URL</code>) to
+              sign in.
+            </span>
+            <button
+              type="button"
+              onClick={recheckBackend}
+              className="cursor-pointer font-semibold underline underline-offset-2 hover:opacity-80"
+            >
+              Retry connection
+            </button>
           </div>
         )}
 

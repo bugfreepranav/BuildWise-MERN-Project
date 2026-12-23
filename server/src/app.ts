@@ -60,6 +60,13 @@ export function createApp() {
     legacyHeaders: false,
     message: { error: "Too many advisor requests, please try again later." },
   });
+  const workspaceLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: isTest ? 1000 : 120,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many workspace requests, please try again later." },
+  });
 
   app.get("/api/health", (_req, res) => {
     res.json({
@@ -70,8 +77,8 @@ export function createApp() {
   });
 
   app.use("/api/auth", authLimiter, authRouter);
-  app.use("/api/projects", projectsRouter);
-  app.use("/api/estimates", estimatesRouter);
+  app.use("/api/projects", workspaceLimiter, projectsRouter);
+  app.use("/api/estimates", workspaceLimiter, estimatesRouter);
   app.use("/api/inquiries", inquiryLimiter, inquiriesRouter);
   app.use("/api/advisor", advisorLimiter, advisorRouter);
 

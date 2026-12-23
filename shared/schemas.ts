@@ -99,7 +99,30 @@ export const createProjectSchema = z.object({
   constructionType: z.enum(CONSTRUCTION_TYPES).default("Residential"),
 });
 
-export const updateProjectSchema = createProjectSchema.partial();
+// Explicit partial fields (no .default()) so PATCH never overwrites omitted project fields.
+export const updateProjectSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Project name must be at least 2 characters.")
+      .max(120, "Project name cannot exceed 120 characters.")
+      .optional(),
+    location: z
+      .string()
+      .trim()
+      .max(120, "Location cannot exceed 120 characters.")
+      .optional(),
+    description: z
+      .string()
+      .trim()
+      .max(1000, "Description cannot exceed 1000 characters.")
+      .optional(),
+    constructionType: z.enum(CONSTRUCTION_TYPES).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, {
+    message: "Provide at least one field to update.",
+  });
 
 export const createEstimateSchema = z.object({
   label: z

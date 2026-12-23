@@ -1,57 +1,47 @@
 # BuildWise — Code & Bug Review
 
-Audit of `src/`, `server/`, and `shared/` performed on branch `agent/buildwise-readme-review` (branched from `master` at `cb5c1df`). Only small, safe fixes with low blast radius were applied directly on this branch; broader architectural items are documented below with suggested fixes.
+Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `agent/buildwise-readme-review`; follow-up safe, well-scoped fixes landed on `agent/buildwise-bugfix` (branched from `agent/buildwise-readme-review`). `shared/estimator.ts` was intentionally untouched here to avoid duplicating or conflicting with `agent/boq-tests`.
 
 ---
 
-## Fixed on This Branch
+## Fixed on `agent/buildwise-readme-review`
 
 | # | File & Line | Severity | Finding | Fix Applied |
 |---|---|---|---|---|
-| 1 | `src/pages/Dashboard.tsx:180-208` | Medium | `deleteProjectMutation` and `deleteEstimateMutation` omitted `onError` handlers (unlike `createProjectMutation`, `updateProjectMutation`, and `syncLocalMutation`), so failed deletes silently did nothing with no user feedback. | Added `onError` toast handlers using `ApiError` message fallback. |
-| 2 | `src/components/calculator/ResultCard.tsx:56-67` | Medium | `handleSaveClick` awaited `onSave(...)` without `try/catch`; when `saveCloudMutation.mutateAsync` threw on a failed API save, it produced an unhandled promise rejection in the console. | Wrapped `await onSave(...)` in `try/catch` (caller `onError` still surfaces the toast and `setLabel("")` still skips on error). |
-| 3 | `src/components/calculator/DownloadPDF.tsx:17-197` | Medium | `generatePDF` had no `try/catch` around dynamic `import("jspdf")`, `import("jspdf-autotable")`, chart base64 capture, or `doc.save()`. | Wrapped `generatePDF` in `try/catch` displaying a user-facing error toast on failure. |
-| 4 | `src/utils/history.ts:52-68` | Low | `isValidSavedEstimate` only checked `typeof result.totalCost === "number"`, allowing corrupted `localStorage` records missing `boqItems`, `tierComparison`, `materials`, or `costBreakdown` to crash `ResultCard` when loaded. | Hardened guard to verify finite `totalCost`, array `boqItems`/`tierComparison`, and object `materials`/`costBreakdown`. Added unit test in `src/utils/history.test.ts`. |
+| 1 | `src/pages/Dashboard.tsx:180-208` | Medium | `deleteProjectMutation` and `deleteEstimateMutation` omitted `onError` handlers, so failed deletes silently did nothing. | Added `onError` toast handlers using `ApiError` message fallback. |
+| 2 | `src/components/calculator/ResultCard.tsx:56-67` | Medium | `handleSaveClick` awaited `onSave(...)` without `try/catch`, producing unhandled promise rejections on failed cloud saves. | Wrapped `await onSave(...)` in `try/catch` (caller `onError` displays the toast; `setLabel("")` skips on error). |
+| 3 | `src/components/calculator/DownloadPDF.tsx:17-197` | Medium | `generatePDF` lacked `try/catch` around dynamic `jspdf`/`jspdf-autotable` imports, chart capture, and `doc.save()`. | Wrapped `generatePDF` in `try/catch` with user-facing error toast. |
+| 4 | `src/utils/history.ts:52-68` | Low | `isValidSavedEstimate` only checked `typeof result.totalCost === "number"`, allowing partial corrupted `localStorage` entries to crash `ResultCard`. | Hardened guard to verify finite `totalCost`, array `boqItems`/`tierComparison`, and object `materials`/`costBreakdown`. Covered in `src/utils/history.test.ts`. |
 
 ---
 
-## Documented Findings (Not Changed on This Branch)
+## Fixed on `agent/buildwise-bugfix`
 
-### Shared BOQ Engine & Validation (`shared/`)
+| # | File & Line | Severity | Finding | Fix Applied & Verification |
+|---|---|---|---|---|
+| 5 | `shared/schemas.ts:102-123` | **High** | `createProjectSchema.partial()` kept Zod `.default(...)` wrappers active: empty `{}` PATCH payloads passed validation **and** renaming a project (`{ name }`) silently reset `location`, `description`, and `constructionType` to `""`, `""`, and `"Residential"`. | Replaced with explicit optional fields (no `.default()`) + `.refine((v) => Object.keys(v).length > 0)`. Verified both empty-`{}` `400 VALIDATION_ERROR` and omitted-field preservation in `server/src/__tests__/api.test.ts`. |
+| 6 | `server/src/routes/advisor.ts:25-27` & `src/components/calculator/AiAdvisorPanel.tsx:37-38` | Low | Supplying both `brief` and explicit `input` returned `parsedBrief` from `brief` even though `estimate` was computed from `input`, causing mismatched extracted tags. | Set `parsedBrief = !input && brief ? parseProjectBrief(brief) : null` in both server route and local offline fallback. Tested in `server/src/__tests__/api.test.ts`. |
+| 7 | `shared/advisor.ts:179-180` | Low | Bare `"margin"` keyword triggered 5% contingency on unrelated phrases like `"small margin of error"`. | Tightened pattern to `\b(?:contingency\|buffer\|approvals?\|(?:safety\|cost)\s+margin)\b`. Tested in `shared/advisor.test.ts`. |
+| 8 | `server/src/app.ts:63-69,80-81` | Medium | `/api/projects` and `/api/estimates` had no dedicated rate limiters. | Added `workspaceLimiter` (`120` req / 15 min; `1000` in test) to both routers. (Shared Redis store remains deferred — see below.) |
+| 9 | `server/src/routes/auth.ts:46-57` | Low | Concurrent duplicate registrations hit Mongo error `11000` and returned generic `CONFLICT` instead of `EMAIL_EXISTS`. | Caught `code === 11000` in `/register` returning `409 EMAIL_EXISTS`. Verified `EMAIL_EXISTS` code in `server/src/__tests__/api.test.ts`. |
+| 10 | `src/services/api.ts:53-65` | Low | Non-JSON `500` HTML error pages were misclassified as `isUnavailable: true` (`API_UNAVAILABLE`), conflating backend crashes with an offline API. | Only treat non-JSON `response.ok`, `404`, or `>= 502` responses as `API_UNAVAILABLE`; return `HTTP_ERROR` with `isUnavailable: false` for other non-JSON responses. Tested in `src/services/api.test.ts`. |
+| 11 | `src/context/AuthContext.tsx:16,27,48-50` & `src/pages/Login.tsx:110-128` | Low | Transient initial `/api/auth/me` failure latched `isBackendAvailable` to `false` for `60s` with no retry control on `/login`. | Exposed `recheckBackend` (`refetch()`) and added a **Retry connection** button in `/login`'s offline banner. Tested via Playwright `e2e/smoke.spec.ts` (alongside advisor `500` UI error-alert coverage). |
+| 12 | `src/pages/Dashboard.tsx:210-248` | Low | Sequential `syncLocalMutation` only cleared `localStorage` in `onSuccess` after all uploads succeeded, so a failure on item 3/5 left items 1–2 stored locally and duplicated them on retry. | Remove each draft from `localStorage` and React state immediately after its individual `POST` succeeds, and invalidate `["estimates"]` on both success and error. |
+| 13 | `server/src/services/llmAdvisor.ts:59-79` | Low | Upstream Gemini errors/timeouts returned `null` silently with zero server diagnostics. | Added non-sensitive `console.warn` outside `test` logging only HTTP status or `Error.name` (never API keys or user briefs). |
+| 14 | `src/components/calculator/AiAdvisorPanel.tsx:128-156` | Low | Applying a recommendation parsed `targetBudgetRaw` without validating `Number.isFinite` / `> 0` and silently cleared `narrative`. | Validated typed budget fallback (`Number.isFinite && > 0`) and noted `(AI summary cleared for updated scope)` in the toast when a narrative is reset. |
+| 15 | `src/components/calculator/DownloadPDF.tsx:1,17-22,202-215` | Low | Export button lacked `isGenerating` double-click protection, and header/table colors used legacy slate/orange RGB values instead of `DESIGN.md` tokens. | Added `isGenerating` disabled state (`Generating PDF...`) and aligned banner/header RGB colors to obsidian (`[24, 23, 21]`) and terracotta (`[204, 91, 43]`). |
 
-| File & Line | Severity | Finding | Suggested Fix |
+---
+
+## Deferred / Skipped Items (With Reasons)
+
+| File & Line | Severity | Finding | Why Deferred |
 |---|---|---|---|
-| `shared/estimator.ts:201-205` | Medium | When `rawSum > materialsBudget` and `scaleRatio < 1`, per-line `Math.round` can push `greyStructureTotal` above `materialsBudget` (verified: `area: 0.025`, `Commercial`, `Premium`, `Tier 1 (Metro)`, `1` floor, `customRatePerSqft: 500` gives `materialsBudget: 7`, `boqSum: 8`), while `Math.max(0, ...)` clamps `otherMaterials` to `0` and breaks `boqSum === costBreakdown.materials`. | Subtract rounding overflow from the largest positive grey-structure BOQ item and recalculate its scaled `unitRate` (note: already fixed separately on branch `agent/boq-tests`). |
-| `shared/schemas.ts:9-15` | Low | `calculatorSchema.area` uses `.positive()` without a practical minimum (e.g., `.min(1)` or `.min(100)`), allowing sub-square-foot values like `0.001` that trigger the scaling/rounding edge cases above. | Set an intentional minimum (such as `.min(10)` or `.min(100)`) if sub-sq.ft inputs aren't meant to be accepted. |
-| `shared/schemas.ts:102` | Low | `updateProjectSchema = createProjectSchema.partial()` accepts an empty `{}` PATCH payload as valid. | Add `.refine((v) => Object.keys(v).length > 0, "Provide at least one field to update")`. |
-| `shared/schemas.ts:115-133` | Low | `advisorRequestSchema` allows supplying both `brief` and `input` simultaneously; `server/src/routes/advisor.ts:29` uses `input` for the estimate while still returning `parsedBrief` for `brief`, which can show extracted tags that disagree with the computed estimate. | Either enforce mutual exclusion (`brief` XOR `input`) or return `parsedBrief: null` when explicit `input` takes precedence. |
-| `shared/advisor.ts:154-177` | Low | Brief parsing regexes are order-sensitive and match bare keywords (e.g., `"city"` forces `Tier 2`, `"margin"` enables contingency even in unrelated phrases like `"small margin of error"`). | Tighten keyword patterns (e.g., require budget/buffer context for `margin`, add explicit confidence/unmatched warnings) and keep all assumptions visible. |
-
-### Auth, Security & Guest Fallback (`server/`, `src/context/`, `src/services/`)
-
-| File & Line | Severity | Finding | Suggested Fix |
-|---|---|---|---|
-| `server/src/middleware/auth.ts:12-28` | Medium | Stateless 7-day JWT cookies lack CSRF protection (production uses `SameSite=None; Secure` for Vercel → Render cross-origin requests), refresh-token rotation, or server-side revocation. | Add a double-submit CSRF token or custom header check on state-changing routes, shorten access token lifetime with refresh rotation, and add logout revocation if needed for sensitive accounts. |
-| `server/src/app.ts:42-62,73-74` | Medium | `express-rate-limit` uses default in-memory stores (counters reset on restart and do not share state across multiple replicas), and `/api/projects` and `/api/estimates` have no dedicated rate limiters. | Attach rate limiters to `/api/projects` and `/api/estimates`; back `express-rate-limit` with a shared store (e.g., Redis) before scaling past one instance. |
-| `server/src/routes/inquiries.ts:1-23` | Medium | Public `POST /api/inquiries` stores leads with `status: "new"`, but no authenticated admin `GET`/`PATCH` endpoint or dashboard UI exists to read or triage them. | Add role-gated admin inquiry endpoints (`GET /api/inquiries`, `PATCH /api/inquiries/:id`) and a leads tab in `/dashboard`. |
-| `server/src/routes/auth.ts:25-34` | Low | Duplicate email check uses `findOne` before `create`; under concurrent registration requests, the second hits Mongo error `11000`, mapped by `server/src/middleware/errorHandler.ts:63-68` to generic `CONFLICT` instead of `EMAIL_EXISTS`. | Catch `code === 11000` specifically in `/register` (returning `EMAIL_EXISTS`) or standardize on `CONFLICT` in client logic. |
-| `server/src/models/Estimate.ts:23-35` | Low | `input` and `result` use `mongoose.Schema.Types.Mixed` (relying solely on Zod route validation and server recomputation), and `rateVersion` is hardcoded to `"v1"`. | Define typed nested sub-schemas if direct DB scripts will write estimates, and tie `rateVersion` to a real versioned rate-card table when introducing editable city rates. |
-| `server/src/routes/estimates.ts:27-35` | Low | `GET /api/estimates` returns all user estimates without pagination (`limit`/`skip` or cursor). | Add bounded pagination (`limit`, `skip` / cursor) as saved histories grow. |
-| `src/context/AuthContext.tsx:26-45` | Low | Initial `/api/auth/me` query sets `retry: false` and `staleTime: 60_000`; a transient startup error latches `isBackendAvailable` to `false` with no retry button on `/login`. | Add a manual retry action on the offline banner or retry once on transient `5xx`/network failures. |
-| `src/services/api.ts:53-75` | Low | Any non-JSON response (including an HTML `500` proxy/error page) is marked `isUnavailable: true` (`API_UNAVAILABLE`), which conflates genuine backend crashes with an unconfigured/offline API. | Distinguish network/`502-504`/HTML-`200` SPA fallback from non-JSON `500` server errors when displaying messages. |
-| `src/pages/Dashboard.tsx:210-228` | Low | Local-draft cloud sync uploads items sequentially in a `for` loop (`await estimatesApi.create(...)`). If item 3 of 5 fails, items 1–2 remain persisted while `localStorage` is not cleared, so retrying duplicates items 1–2. | Add a transactional/bulk `POST /api/estimates/batch` endpoint or remove each item from `localStorage` immediately after its individual `POST` succeeds. |
-
-### AI Advisor Fallbacks (`server/src/services/`, `src/components/calculator/`)
-
-| File & Line | Severity | Finding | Suggested Fix |
-|---|---|---|---|
-| `server/src/services/llmAdvisor.ts:56-73` | Low | Upstream Gemini failures, `429` quota errors, timeouts (`6s`), and missing `GEMINI_API_KEY` all return `null` with no structured server logging, making production LLM outages invisible. | Emit minimal structured logs (status code / error type only — never API keys or full user prompts) when Gemini returns non-OK or times out. |
-| `src/components/calculator/AiAdvisorPanel.tsx:122-145` | Low | Applying a recommendation silently clears `narrative` (`null`) and resets `mode` to `"deterministic"`, and reads `targetBudgetRaw` without checking `Number.isFinite(parsed) && parsed > 0`. | Guard `nextTarget` with `Number.isFinite(n) && n > 0` and briefly note when an AI narrative was cleared due to changed parameters. |
-
-### PDF Generation (`src/components/calculator/DownloadPDF.tsx`)
-
-| File & Line | Severity | Finding | Suggested Fix |
-|---|---|---|---|
-| `src/components/calculator/DownloadPDF.tsx:167-179` | Medium | `pieChartRef.current?.toBase64Image()` and `barChartRef.current?.toBase64Image()` capture transparent `<canvas>` snapshots directly. When the user is in **Dark Mode**, Chart.js renders light grey legends/ticks (`#cbccc4` / `#9e9a92`), making chart labels faint or illegible against the white PDF page. | Temporarily paint/render light-theme chart colors or export via an offscreen canvas with a white background and dark legend/tick palette before embedding in the PDF. |
-| `src/components/calculator/DownloadPDF.tsx:30,34,94,118,162` | Low | PDF banner and table headers still use legacy slate/orange RGB values (`[15, 23, 42]` and `[249, 115, 22]`) rather than `DESIGN.md`'s obsidian (`#181715`) and terracotta (`#cc5b2b`). | Update `setFillColor`/`setTextColor`/`headStyles.fillColor` to `[24, 23, 21]` and `[204, 91, 43]`. |
-| `src/components/calculator/DownloadPDF.tsx:199-206` | Low | Export button has no `isGenerating` disabled state, allowing rapid double-clicks to trigger duplicate lazy chunk imports and downloads. | Track `isGenerating` boolean state around `generatePDF` and disable the button while exporting. |
+| `shared/estimator.ts:201-205` | Medium | Scaled grey-structure BOQ items can overshoot `materialsBudget` by `₹1` on tiny schema-valid areas (e.g., `area: 0.025`). | **Excluded by task scope** — fixed separately on branch `agent/boq-tests` to prevent merge conflicts. |
+| `shared/schemas.ts:9-15` | Low | `calculatorSchema.area` uses `.positive()` without a practical minimum (e.g., `10` or `100` sq.ft). | **Product decision** — changing accepted bounds alters public validation semantics (and `agent/boq-tests` asserts `0.1` is accepted). |
+| `server/src/middleware/auth.ts:12-28` | Medium | Stateless 7-day JWT cookies lack CSRF double-submit tokens, refresh rotation, logout revocation, password reset, and email verification. | **Architecture/product decision** — changes cross-origin cookie/session contract and requires email infrastructure not provisioned here. |
+| `server/src/app.ts` (rate-limit store) | Medium | `express-rate-limit` uses default in-memory stores rather than Redis. | **Infra / paid service** — single Render instance does not require Redis; provision a shared store before horizontal scaling. |
+| `server/src/routes/inquiries.ts:1-23` | Medium | `POST /api/inquiries` stores leads, but no admin `GET`/`PATCH` API or dashboard inbox exists. | **Product decision** — `User` model currently has no `role`/`isAdmin` authorization field or triage workflow. |
+| `server/src/models/Estimate.ts:23-35` & `server/src/routes/estimates.ts:27-35` | Low | `input`/`result` use `Schema.Types.Mixed`, `rateVersion` is hardcoded `"v1"`, and `GET /api/estimates` is unpaginated. | **Schema/API contract evolution** — best paired with Phase 7 versioned city rate cards and live DB datasets. |
+| `src/components/calculator/DownloadPDF.tsx:167-179` | Medium | Chart `<canvas>` snapshots captured in Dark Mode carry light grey legend/tick text onto the white PDF background. | **Visual/canvas refactor** — deferred until a light-theme offscreen render / browser PDF visual verification pass can confirm zero chart flicker. |
+| `shared/advisor.ts:154-177` (`"city"` keyword) | Low | Bare `"city"` keyword maps to `Tier 2 (City)` even without a city name. | **Low-impact ambiguity** — left untouched because `"my city"`/`"in a city"` phrasing is often intentionally Tier 2. |

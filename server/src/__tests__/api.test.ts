@@ -70,6 +70,7 @@ describe("BuildWise MERN API", () => {
       password: "Password123!",
     });
     expect(dup.status).toBe(409);
+    expect(dup.body.code).toBe("EMAIL_EXISTS");
 
     const meAuthed = await agent.get("/api/auth/me");
     expect(meAuthed.status).toBe(200);
@@ -119,6 +120,20 @@ describe("BuildWise MERN API", () => {
     await userB.get(`/api/projects/${projectId}`).expect(404);
     await userB.patch(`/api/projects/${projectId}`).send({ name: "Hijack" }).expect(404);
     await userB.delete(`/api/projects/${projectId}`).expect(404);
+
+    // Empty PATCH body must be rejected cleanly by updateProjectSchema.
+    const emptyPatch = await userA.patch(`/api/projects/${projectId}`).send({});
+    expect(emptyPatch.status).toBe(400);
+    expect(emptyPatch.body.code).toBe("VALIDATION_ERROR");
+
+    // Partial PATCH (rename) must preserve omitted fields instead of resetting defaults.
+    const renamePatch = await userA
+      .patch(`/api/projects/${projectId}`)
+      .send({ name: "Kanke Luxury Duplex" })
+      .expect(200);
+    expect(renamePatch.body.project.name).toBe("Kanke Luxury Duplex");
+    expect(renamePatch.body.project.location).toBe("Ranchi");
+    expect(renamePatch.body.project.constructionType).toBe("Villa / Duplex");
 
     // Invalid ObjectId returns 400.
     await userA.get("/api/projects/not-an-id").expect(400);
@@ -213,6 +228,26 @@ describe("BuildWise MERN API", () => {
     expect(detRes.body.estimate.type).toBe("Villa / Duplex");
     expect(detRes.body.advisory.budgetStatus).toBe("over");
     expect(detRes.body.advisory.recommendations.length).toBeGreaterThan(0);
+
+    // When both brief and explicit input are sent, parsedBrief is omitted so tags match estimate.
+    const overrideRes = await request(app)
+      .post("/api/advisor/analyze")
+      .send({
+        brief: "3000 sq ft commercial office in Delhi",
+        input: {
+          area: 1000,
+          type: "Residential",
+          quality: "Basic",
+          locationTier: "Tier 3 (Town)",
+          floors: 1,
+          includeContingency: false,
+        },
+      })
+      .expect(200);
+
+    expect(overrideRes.body.parsedBrief).toBeNull();
+    expect(overrideRes.body.estimate.area).toBe(1000);
+    expect(overrideRes.body.estimate.type).toBe("Residential");
 
     // Optional Gemini narrative enrichment when GEMINI_API_KEY is configured.
     process.env.GEMINI_API_KEY = "test-gemini-key";

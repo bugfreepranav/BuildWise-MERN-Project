@@ -50,6 +50,38 @@ describe("apiFetch", () => {
     });
   });
 
+  it("distinguishes non-JSON 500 server crashes from unavailable API fallbacks", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response("<html>500 Error</html>", {
+            status: 500,
+            headers: { "content-type": "text/html" },
+          })
+        )
+        .mockResolvedValueOnce(
+          new Response("<html>Bad Gateway</html>", {
+            status: 502,
+            headers: { "content-type": "text/html" },
+          })
+        )
+    );
+
+    await expect(apiFetch("/api/projects")).rejects.toMatchObject({
+      status: 500,
+      isUnavailable: false,
+      code: "HTTP_ERROR",
+    });
+
+    await expect(apiFetch("/api/projects")).rejects.toMatchObject({
+      status: 502,
+      isUnavailable: true,
+      code: "API_UNAVAILABLE",
+    });
+  });
+
   it("throws structured ApiError for 4xx JSON error payloads", async () => {
     vi.stubGlobal(
       "fetch",
