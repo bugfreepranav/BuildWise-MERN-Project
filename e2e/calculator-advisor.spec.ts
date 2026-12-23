@@ -190,3 +190,133 @@ test("dashboard handles empty project list and empty cloud estimates state", asy
     0
   );
 });
+
+test("calculator tier switch, contingency toggle, and custom rate override update BOQ totals", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/me", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Unauthorized" }),
+    })
+  );
+
+  await page.goto("/calculator");
+  await page.locator("#calc-area").fill("1500");
+
+  // Switch quality tier Standard -> Premium
+  await page.locator("#calc-quality").click();
+  await page.getByRole("option", { name: "Premium" }).click();
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await expect(page.getByText("₹ 42,00,000").first()).toBeVisible();
+  await expect(page.getByText("₹ 2,800 / sq.ft").first()).toBeVisible();
+
+  // Enable 5% contingency buffer
+  await page.locator("#calc-contingency").check();
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await expect(page.getByText("₹ 44,10,000").first()).toBeVisible();
+  await expect(page.getByText(/5% Contingency: ₹\s*2,10,000/)).toBeVisible();
+
+  // Apply custom rate override (₹2,500/sq.ft + 5% contingency)
+  await page.locator("#calc-rate").fill("2500");
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await expect(page.getByText("Custom Rate", { exact: true })).toBeVisible();
+  await expect(page.getByText("₹ 39,37,500").first()).toBeVisible();
+  await expect(page.getByText("₹ 2,500 / sq.ft").first()).toBeVisible();
+});
+
+test("guest save persists estimate in browser localStorage and supports reload and delete", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/me", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Unauthorized" }),
+    })
+  );
+
+  await page.goto("/calculator");
+  await page.locator("#calc-area").fill("1500");
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await expect(page.getByText("₹ 33,00,000").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Save Estimate" }).click();
+  await expect(
+    page.getByText("Recent Saved Estimates (Browser)")
+  ).toBeVisible();
+
+  // Survives full page reload via localStorage
+  await page.reload();
+  await expect(
+    page.getByText("Recent Saved Estimates (Browser)")
+  ).toBeVisible();
+  await expect(page.getByText(/₹\s*33,00,000/).first()).toBeVisible();
+
+  // Deleting removes the saved entry from the UI
+  await page.getByRole("button", { name: /^Delete / }).first().click();
+  await expect(
+    page.getByText("Recent Saved Estimates (Browser)")
+  ).toHaveCount(0);
+});
+
+test("advisor surfaces non-JSON 500 error and cloud save surfaces failure toast", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/me", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        user: { id: "u1", name: "Alice Builder", email: "alice@example.com" },
+      }),
+    })
+  );
+  await page.route("**/api/projects", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ projects: [] }),
+    })
+  );
+  await page.route("**/api/estimates", (route) => {
+    if (route.request().method() === "POST") {
+      return route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Database write failed" }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ estimates: [] }),
+    });
+  });
+  await page.route("**/api/advisor/analyze", (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: "text/html",
+      body: "<html><body>Internal Error</body></html>",
+    })
+  );
+
+  await page.goto("/calculator");
+
+  // Non-JSON 500 must NOT silently fall back to offline deterministic mode
+  await page
+    .locator("#advisor-brief")
+    .fill("1500 sq ft residential house in Ranchi");
+  await page.getByRole("button", { name: "Analyze & Optimize" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Server returned an unexpected response (500)."
+  );
+
+  // Cloud save failure shows error toast without clearing the computed result
+  await page.locator("#calc-area").fill("1500");
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await page.getByRole("button", { name: "Save Estimate to Cloud" }).click();
+  await expect(page.getByText("Database write failed")).toBeVisible();
+  await expect(page.getByText("₹ 33,00,000").first()).toBeVisible();
+});
