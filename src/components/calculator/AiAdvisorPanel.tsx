@@ -34,9 +34,8 @@ function runLocalAdvisor(params: {
   input?: EstimateInput;
   targetBudgetInr?: number;
 }): AdvisorAnalyzeResponse {
-  const parsedBrief: ParsedProjectBrief | null = params.brief
-    ? parseProjectBrief(params.brief)
-    : null;
+  const parsedBrief: ParsedProjectBrief | null =
+    !params.input && params.brief ? parseProjectBrief(params.brief) : null;
   const resolvedInput = params.input ?? parsedBrief!.input;
   const resolvedTarget =
     params.targetBudgetInr ?? parsedBrief?.targetBudgetInr;
@@ -124,9 +123,17 @@ function AiAdvisorPanel({
     title: string
   ) => {
     const nextEst = calculateEstimate(suggestedInput);
-    const nextTarget =
-      analysis?.advisory.targetBudgetInr ??
-      (targetBudgetRaw.trim() ? Number(targetBudgetRaw) : undefined);
+    const rawParsedBudget = targetBudgetRaw.trim()
+      ? Number(targetBudgetRaw)
+      : undefined;
+    const validTypedBudget =
+      rawParsedBudget !== undefined &&
+      Number.isFinite(rawParsedBudget) &&
+      rawParsedBudget > 0
+        ? rawParsedBudget
+        : undefined;
+    const nextTarget = analysis?.advisory.targetBudgetInr ?? validTypedBudget;
+    const hadNarrative = Boolean(analysis?.narrative);
 
     const nextAdvisory = analyzeEstimateBudget(
       suggestedInput,
@@ -141,7 +148,11 @@ function AiAdvisorPanel({
       narrative: null,
     });
     onApplyEstimate(nextEst, title);
-    toast.success(`Applied "${title}"`);
+    toast.success(
+      hadNarrative
+        ? `Applied "${title}" (AI summary cleared for updated scope).`
+        : `Applied "${title}"`
+    );
   };
 
   return (

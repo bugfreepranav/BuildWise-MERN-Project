@@ -13,6 +13,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   isBackendAvailable: boolean;
+  recheckBackend: () => void;
   login: (input: LoginInput) => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
@@ -23,7 +24,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["auth", "me"],
     queryFn: async () => {
       try {
@@ -43,6 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isBackendAvailable = !(
     error instanceof ApiError && error.isUnavailable
   );
+
+  const recheckBackend = () => {
+    void refetch();
+  };
 
   const login = async (input: LoginInput): Promise<AuthUser> => {
     const res = await authApi.login(input);
@@ -80,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user: data ?? null,
         isLoading,
         isBackendAvailable,
+        recheckBackend,
         login,
         register,
         logout,

@@ -52,12 +52,18 @@ export function buildCalculatorUrl(params: {
 function isValidSavedEstimate(item: unknown): item is SavedEstimate {
   if (!item || typeof item !== "object") return false;
   const candidate = item as Record<string, unknown>;
+  const result = candidate.result as Record<string, unknown> | null | undefined;
   return (
     typeof candidate.id === "string" &&
     typeof candidate.label === "string" &&
     typeof candidate.createdAt === "string" &&
-    Boolean(candidate.result) &&
-    typeof (candidate.result as Record<string, unknown>).totalCost === "number"
+    Boolean(result && typeof result === "object") &&
+    typeof result!.totalCost === "number" &&
+    Number.isFinite(result!.totalCost) &&
+    Array.isArray(result!.boqItems) &&
+    Array.isArray(result!.tierComparison) &&
+    Boolean(result!.materials && typeof result!.materials === "object") &&
+    Boolean(result!.costBreakdown && typeof result!.costBreakdown === "object")
   );
 }
 

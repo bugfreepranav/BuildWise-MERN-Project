@@ -176,9 +176,8 @@ export function parseProjectBrief(brief: string): ParsedProjectBrief {
     assumptions.push("Location defaulted to Tier 2 (City).");
   }
 
-  const includeContingency = /\b(contingency|buffer|approvals?|margin)\b/i.test(
-    text
-  );
+  const includeContingency =
+    /\b(?:contingency|buffer|approvals?|(?:safety|cost)\s+margin)\b/i.test(text);
   if (includeContingency) {
     extractedFields.push("Included 5% contingency & approvals buffer");
   }

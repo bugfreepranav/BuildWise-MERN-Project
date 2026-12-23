@@ -43,6 +43,18 @@ describe("parseProjectBrief", () => {
     expect(parsed.input.includeContingency).toBe(true);
     expect(parsed.assumptions.length).toBeGreaterThan(0);
   });
+
+  it("does not enable contingency on unrelated margin phrasing", () => {
+    const unrelated = parseProjectBrief(
+      "1200 sqft house with small margin of error"
+    );
+    expect(unrelated.input.includeContingency).toBe(false);
+
+    const explicit = parseProjectBrief(
+      "1200 sqft house with safety margin included"
+    );
+    expect(explicit.input.includeContingency).toBe(true);
+  });
 });
 
 describe("analyzeEstimateBudget", () => {

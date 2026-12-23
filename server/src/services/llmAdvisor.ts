@@ -57,6 +57,9 @@ export async function generateAdvisorNarrative(params: {
     });
 
     if (!response.ok) {
+      if (env.NODE_ENV !== "test") {
+        console.warn(`Advisor LLM fallback: upstream HTTP ${response.status}`);
+      }
       return null;
     }
 
@@ -68,7 +71,11 @@ export async function generateAdvisorNarrative(params: {
 
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
     return text || null;
-  } catch {
+  } catch (err) {
+    if (env.NODE_ENV !== "test") {
+      const reason = err instanceof Error ? err.name : "unknown_error";
+      console.warn(`Advisor LLM fallback: ${reason}`);
+    }
     return null;
   }
 }

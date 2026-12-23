@@ -44,6 +44,16 @@ authRouter.post("/register", validateBody(registerSchema), async (req, res, next
       },
     });
   } catch (err) {
+    if ((err as { code?: number })?.code === 11000) {
+      next(
+        new AppError(
+          409,
+          "An account with that email already exists",
+          "EMAIL_EXISTS"
+        )
+      );
+      return;
+    }
     next(err);
   }
 });

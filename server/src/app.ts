@@ -5,7 +5,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { getDbStatus } from "./config/db.js";
 import { getEnv } from "./config/env.js";
-import { errorHandler } from "./middleware/errorHandler.js";
+import { AppError, errorHandler } from "./middleware/errorHandler.js";
 import { advisorRouter } from "./routes/advisor.js";
 import { authRouter } from "./routes/auth.js";
 import { estimatesRouter } from "./routes/estimates.js";
@@ -30,7 +30,7 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        callback(new Error("Origin not allowed by CORS"));
+        callback(new AppError(403, "Origin not allowed by CORS", "CORS_FORBIDDEN"));
       },
       credentials: true,
     })
@@ -60,6 +60,13 @@ export function createApp() {
     legacyHeaders: false,
     message: { error: "Too many advisor requests, please try again later." },
   });
+  const workspaceLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: isTest ? 1000 : 120,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many workspace requests, please try again later." },
+  });
 
   app.get("/api/health", (_req, res) => {
     res.json({
@@ -70,8 +77,8 @@ export function createApp() {
   });
 
   app.use("/api/auth", authLimiter, authRouter);
-  app.use("/api/projects", projectsRouter);
-  app.use("/api/estimates", estimatesRouter);
+  app.use("/api/projects", workspaceLimiter, projectsRouter);
+  app.use("/api/estimates", workspaceLimiter, estimatesRouter);
   app.use("/api/inquiries", inquiryLimiter, inquiriesRouter);
   app.use("/api/advisor", advisorLimiter, advisorRouter);
 

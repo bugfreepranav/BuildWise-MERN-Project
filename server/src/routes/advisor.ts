@@ -22,9 +22,9 @@ advisorRouter.post(
       const { brief, input, targetBudgetInr } =
         req.body as AdvisorRequestInput;
 
-      const parsedBrief: ParsedProjectBrief | null = brief
-        ? parseProjectBrief(brief)
-        : null;
+      // Only expose parsedBrief when it actually drove the estimate inputs.
+      const parsedBrief: ParsedProjectBrief | null =
+        !input && brief ? parseProjectBrief(brief) : null;
 
       const resolvedInput: EstimateInput = input ?? parsedBrief!.input;
       const resolvedTargetBudget =

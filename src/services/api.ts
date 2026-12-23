@@ -52,11 +52,15 @@ export async function apiFetch<T>(
 
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) {
+    const looksUnavailable =
+      response.ok || response.status === 404 || response.status >= 502;
     throw new ApiError(
       response.status,
-      "BuildWise API endpoint is not configured or unavailable.",
-      "API_UNAVAILABLE",
-      true
+      looksUnavailable
+        ? "BuildWise API endpoint is not configured or unavailable."
+        : `Server returned an unexpected response (${response.status}).`,
+      looksUnavailable ? "API_UNAVAILABLE" : "HTTP_ERROR",
+      looksUnavailable
     );
   }
 

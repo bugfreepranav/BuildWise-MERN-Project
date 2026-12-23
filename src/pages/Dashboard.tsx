@@ -187,6 +187,11 @@ function Dashboard() {
       void queryClient.invalidateQueries({ queryKey: ["estimates"] });
       toast.info("Project removed (linked estimates preserved).");
     },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.message : "Failed to delete project."
+      );
+    },
   });
 
   const deleteEstimateMutation = useMutation({
@@ -195,10 +200,16 @@ function Dashboard() {
       void queryClient.invalidateQueries({ queryKey: ["estimates"] });
       toast.info("Estimate deleted.");
     },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.message : "Failed to delete estimate."
+      );
+    },
   });
 
   const syncLocalMutation = useMutation({
     mutationFn: async (items: SavedEstimate[]) => {
+      let syncedCount = 0;
       for (const item of items) {
         await estimatesApi.create({
           label: item.label,
@@ -214,17 +225,24 @@ function Dashboard() {
               : {}),
           },
         });
+        // Remove each draft right after it succeeds so retries never duplicate uploaded items.
+        setLocalSaved(deleteEstimateFromHistory(item.id));
+        syncedCount += 1;
       }
+      return syncedCount;
     },
-    onSuccess: () => {
-      clearEstimateHistory();
-      setLocalSaved([]);
+    onSuccess: (syncedCount) => {
       void queryClient.invalidateQueries({ queryKey: ["estimates"] });
-      toast.success("Local browser estimates synced to cloud.");
+      toast.success(
+        `${syncedCount} local browser ${syncedCount === 1 ? "estimate" : "estimates"} synced to cloud.`
+      );
     },
     onError: (err) => {
+      void queryClient.invalidateQueries({ queryKey: ["estimates"] });
       toast.error(
-        err instanceof ApiError ? err.message : "Failed to sync local drafts."
+        err instanceof ApiError
+          ? `${err.message} Remaining drafts were kept locally for retry.`
+          : "Failed to sync remaining local drafts. They were kept locally for retry."
       );
     },
   });

@@ -76,4 +76,22 @@ describe("history and URL helpers", () => {
 
     expect(loadEstimateHistory()).toEqual([]);
   });
+
+  it("drops partially corrupted saved entries missing required result fields", () => {
+    const storage = createStorageMock();
+    storage.setItem(
+      "buildwise_estimate_history_v1",
+      JSON.stringify([
+        {
+          id: "corrupt-1",
+          label: "Broken Entry",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          result: { totalCost: 500000 },
+        },
+      ])
+    );
+    vi.stubGlobal("window", { localStorage: storage });
+
+    expect(loadEstimateHistory()).toEqual([]);
+  });
 });
