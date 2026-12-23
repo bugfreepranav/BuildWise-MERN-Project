@@ -15,10 +15,11 @@ function formatRs(amount: number): string {
 
 function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
   const generatePDF = async () => {
-    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
-      import("jspdf"),
-      import("jspdf-autotable"),
-    ]);
+    try {
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import("jspdf"),
+        import("jspdf-autotable"),
+      ]);
 
     const doc = new jsPDF();
     const docWithTable = doc as unknown as {
@@ -190,6 +191,9 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
 
     doc.save("BuildWise-Estimate.pdf");
     toast.success("Estimate PDF downloaded.");
+    } catch {
+      toast.error("Unable to generate PDF proposal. Please try again.");
+    }
   };
 
   return (

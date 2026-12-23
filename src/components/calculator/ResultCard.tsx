@@ -55,11 +55,15 @@ function ResultCard({
 
   const handleSaveClick = async () => {
     if (!onSave) return;
-    await onSave({
-      label: label.trim() || undefined,
-      projectId: projectId || undefined,
-    });
-    setLabel("");
+    try {
+      await onSave({
+        label: label.trim() || undefined,
+        projectId: projectId || undefined,
+      });
+      setLabel("");
+    } catch {
+      // Caller mutation onError handles user-facing error toast.
+    }
   };
 
   return (

@@ -187,6 +187,11 @@ function Dashboard() {
       void queryClient.invalidateQueries({ queryKey: ["estimates"] });
       toast.info("Project removed (linked estimates preserved).");
     },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.message : "Failed to delete project."
+      );
+    },
   });
 
   const deleteEstimateMutation = useMutation({
@@ -194,6 +199,11 @@ function Dashboard() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["estimates"] });
       toast.info("Estimate deleted.");
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof ApiError ? err.message : "Failed to delete estimate."
+      );
     },
   });
 
