@@ -198,6 +198,28 @@ function buildCoreEstimate(
     };
   });
 
+  // Keep scaled grey-structure items from exceeding materialsBudget due to per-line rounding.
+  let overflow =
+    boqItems.reduce((sum, item) => sum + item.cost, 0) - materialsBudget;
+  while (overflow > 0) {
+    let largestIdx = -1;
+    for (let i = 0; i < boqItems.length; i += 1) {
+      if (
+        boqItems[i].cost > 0 &&
+        (largestIdx === -1 || boqItems[i].cost > boqItems[largestIdx].cost)
+      ) {
+        largestIdx = i;
+      }
+    }
+    if (largestIdx === -1) break;
+    const item = boqItems[largestIdx];
+    item.cost -= 1;
+    if (scaleRatio !== 1 && item.quantity) {
+      item.unitRate = Math.round(item.cost / item.quantity);
+    }
+    overflow -= 1;
+  }
+
   const greyStructureTotal = boqItems.reduce((sum, item) => sum + item.cost, 0);
   const remainingMaterialsCost = Math.max(
     0,
