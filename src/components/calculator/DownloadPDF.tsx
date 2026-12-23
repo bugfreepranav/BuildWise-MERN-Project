@@ -13,6 +13,50 @@ function formatRs(amount: number): string {
   return `Rs. ${amount.toLocaleString("en-IN")}`;
 }
 
+// Temporarily apply light-mode label/grid/border colors during synchronous snapshot capture so PDF charts stay legible in Dark Mode.
+function captureChartForPdf(
+  chart: ChartJS<"pie"> | ChartJS<"bar"> | undefined,
+  isPie: boolean
+): string | undefined {
+  if (!chart) return undefined;
+  const legendLabels = chart.options.plugins?.legend?.labels;
+  const prevLegendColor = legendLabels?.color;
+  const scales = chart.options.scales as
+    | {
+        x?: { ticks?: { color?: unknown } };
+        y?: { ticks?: { color?: unknown }; grid?: { color?: unknown } };
+      }
+    | undefined;
+  const prevXTick = scales?.x?.ticks?.color;
+  const prevYTick = scales?.y?.ticks?.color;
+  const prevYGrid = scales?.y?.grid?.color;
+  const firstDataset = chart.data.datasets[0] as
+    | { borderColor?: unknown }
+    | undefined;
+  const prevBorderColor = firstDataset?.borderColor;
+
+  try {
+    if (legendLabels) legendLabels.color = "#3d3d3a";
+    if (scales?.x?.ticks) scales.x.ticks.color = "#6c6a64";
+    if (scales?.y?.ticks) scales.y.ticks.color = "#6c6a64";
+    if (scales?.y?.grid) scales.y.grid.color = "rgba(20, 20, 19, 0.07)";
+    if (isPie && firstDataset) {
+      firstDataset.borderColor = "#ffffff";
+    }
+    chart.update("none");
+    return chart.toBase64Image();
+  } finally {
+    if (legendLabels) legendLabels.color = prevLegendColor;
+    if (scales?.x?.ticks) scales.x.ticks.color = prevXTick;
+    if (scales?.y?.ticks) scales.y.ticks.color = prevYTick;
+    if (scales?.y?.grid) scales.y.grid.color = prevYGrid;
+    if (isPie && firstDataset) {
+      firstDataset.borderColor = prevBorderColor;
+    }
+    chart.update("none");
+  }
+}
+
 function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -168,8 +212,8 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
     });
 
     let chartY = (docWithTable.lastAutoTable?.finalY ?? 65) + 10;
-    const pieImg = pieChartRef.current?.toBase64Image();
-    const barImg = barChartRef.current?.toBase64Image();
+    const pieImg = captureChartForPdf(pieChartRef.current, true);
+    const barImg = captureChartForPdf(barChartRef.current, false);
 
     if (pieImg) {
       doc.setFontSize(11);

@@ -1,6 +1,6 @@
 # BuildWise — Code & Bug Review
 
-Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `agent/buildwise-readme-review`; follow-up safe, well-scoped fixes landed on `agent/buildwise-bugfix` (branched from `agent/buildwise-readme-review`); documentation reconciliation landed on `agent/buildwise-docs-sync`; API contract tests landed on `agent/buildwise-api-tests`; CORS `403` fix and frontend component tests landed on `agent/buildwise-frontend-tests`. `shared/estimator.ts` is intentionally untouched here — the rounding overflow fix lives on `agent/boq-tests` pending merge.
+Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `agent/buildwise-readme-review`; follow-up safe, well-scoped fixes landed on `agent/buildwise-bugfix` (branched from `agent/buildwise-readme-review`); documentation reconciliation landed on `agent/buildwise-docs-sync`; API contract tests landed on `agent/buildwise-api-tests`; CORS `403` fix and frontend component tests landed on `agent/buildwise-frontend-tests`; BOQ rounding overflow landed on `master` via `agent/boq-tests` (`97ef304`). Dark Mode PDF chart capture fix landed on `agent/bugfix-e2e`.
 
 ---
 
@@ -41,15 +41,22 @@ Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `a
 
 ---
 
+## Resolved on `master` via `agent/boq-tests` (`97ef304`) & Fixed on `agent/bugfix-e2e`
+
+| # | File & Line | Severity | Finding | Fix Applied & Verification |
+|---|---|---|---|---|
+| 17 | `shared/estimator.ts:201-221` | Medium | Scaled grey-structure BOQ items could overshoot `materialsBudget` by `₹1` on tiny schema-valid areas (e.g., `area: 0.025`). | Merged via `agent/boq-tests` (`97ef304`): `while (overflow > 0)` decrements the largest positive item by `₹1` and recomputes `unitRate`. Covered in `shared/estimator.test.ts`. |
+| 18 | `src/components/calculator/DownloadPDF.tsx:16-59,215-217` | Medium | Chart `<canvas>` snapshots captured in Dark Mode carried light grey legend/tick text onto the white PDF background. | Added `captureChartForPdf` helper (`agent/bugfix-e2e`) to synchronously apply light-mode legend/tick/grid/pie-border colors with `chart.update("none")`, capture PNG, and restore original colors in `finally`. (Visual inspection of the generated PDF binary remains untested in CI.) |
+
+---
+
 ## Deferred / Skipped Items (With Reasons)
 
 | File & Line | Severity | Finding | Why Deferred |
 |---|---|---|---|
-| `shared/estimator.ts:201-205` | Medium | Scaled grey-structure BOQ items can overshoot `materialsBudget` by `₹1` on tiny schema-valid areas (e.g., `area: 0.025`). | **Not fixed on this branch (excluded by task scope)** — fix lives on branch `agent/boq-tests`, pending merge. |
-| `shared/schemas.ts:9-15` | Low | `calculatorSchema.area` uses `.positive()` without a practical minimum (e.g., `10` or `100` sq.ft). | **Product decision** — changing accepted bounds alters public validation semantics (and `agent/boq-tests` asserts `0.1` is accepted). |
+| `shared/schemas.ts:9-15` | Low | `calculatorSchema.area` uses `.positive()` without a practical minimum (e.g., `10` or `100` sq.ft). | **Product decision** — changing accepted bounds alters public validation semantics (and `shared/estimator.test.ts` asserts `0.1` is accepted). |
 | `server/src/middleware/auth.ts:12-28` | Medium | Stateless 7-day JWT cookies lack CSRF double-submit tokens, refresh rotation, logout revocation, password reset, and email verification. | **Architecture/product decision** — changes cross-origin cookie/session contract and requires email infrastructure not provisioned here. |
 | `server/src/app.ts` (rate-limit store) | Medium | `express-rate-limit` uses default in-memory stores rather than Redis. | **Infra / paid service** — single Render instance does not require Redis; provision a shared store before horizontal scaling. |
 | `server/src/routes/inquiries.ts:1-23` | Medium | `POST /api/inquiries` stores leads, but no admin `GET`/`PATCH` API or dashboard inbox exists. | **Product decision** — `User` model currently has no `role`/`isAdmin` authorization field or triage workflow. |
 | `server/src/models/Estimate.ts:23-35` & `server/src/routes/estimates.ts:27-35` | Low | `input`/`result` use `Schema.Types.Mixed`, `rateVersion` is hardcoded `"v1"`, and `GET /api/estimates` is unpaginated. | **Schema/API contract evolution** — best paired with Phase 7 versioned city rate cards and live DB datasets. |
-| `src/components/calculator/DownloadPDF.tsx:167-179` | Medium | Chart `<canvas>` snapshots captured in Dark Mode carry light grey legend/tick text onto the white PDF background. | **Visual/canvas refactor** — deferred until a light-theme offscreen render / browser PDF visual verification pass can confirm zero chart flicker. |
 | `shared/advisor.ts:154-177` (`"city"` keyword) | Low | Bare `"city"` keyword maps to `Tier 2 (City)` even without a city name. | **Low-impact ambiguity** — left untouched because `"my city"`/`"in a city"` phrasing is often intentionally Tier 2. |
