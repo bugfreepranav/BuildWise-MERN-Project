@@ -5,7 +5,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { getDbStatus } from "./config/db.js";
 import { getEnv } from "./config/env.js";
-import { errorHandler } from "./middleware/errorHandler.js";
+import { AppError, errorHandler } from "./middleware/errorHandler.js";
 import { advisorRouter } from "./routes/advisor.js";
 import { authRouter } from "./routes/auth.js";
 import { estimatesRouter } from "./routes/estimates.js";
@@ -30,7 +30,7 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        callback(new Error("Origin not allowed by CORS"));
+        callback(new AppError(403, "Origin not allowed by CORS", "CORS_FORBIDDEN"));
       },
       credentials: true,
     })

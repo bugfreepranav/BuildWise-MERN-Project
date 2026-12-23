@@ -595,4 +595,22 @@ describe("BuildWise API contract tests", () => {
     expect(unknown.status).toBe(404);
     expect(unknown.body.code).toBe("NOT_FOUND");
   });
+
+  it("rejects disallowed CORS origins with 403 CORS_FORBIDDEN and preserves allowed origins", async () => {
+    const blocked = await request(app)
+      .get("/api/health")
+      .set("Origin", "https://evil.example");
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.code).toBe("CORS_FORBIDDEN");
+    expect(blocked.headers["access-control-allow-origin"]).toBeUndefined();
+
+    const allowed = await request(app)
+      .get("/api/health")
+      .set("Origin", "http://localhost:5173");
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers["access-control-allow-origin"]).toBe(
+      "http://localhost:5173"
+    );
+    expect(allowed.headers["access-control-allow-credentials"]).toBe("true");
+  });
 });

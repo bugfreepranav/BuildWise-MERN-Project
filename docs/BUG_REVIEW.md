@@ -1,6 +1,6 @@
 # BuildWise — Code & Bug Review
 
-Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `agent/buildwise-readme-review`; follow-up safe, well-scoped fixes landed on `agent/buildwise-bugfix` (branched from `agent/buildwise-readme-review`); documentation reconciliation landed on `agent/buildwise-docs-sync` (branched from `agent/buildwise-bugfix`). `shared/estimator.ts` is intentionally untouched here — the rounding overflow fix lives on `agent/boq-tests` pending merge.
+Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `agent/buildwise-readme-review`; follow-up safe, well-scoped fixes landed on `agent/buildwise-bugfix` (branched from `agent/buildwise-readme-review`); documentation reconciliation landed on `agent/buildwise-docs-sync`; API contract tests landed on `agent/buildwise-api-tests`; CORS `403` fix and frontend component tests landed on `agent/buildwise-frontend-tests`. `shared/estimator.ts` is intentionally untouched here — the rounding overflow fix lives on `agent/boq-tests` pending merge.
 
 ---
 
@@ -30,6 +30,14 @@ Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `a
 | 13 | `server/src/services/llmAdvisor.ts:59-79` | Low | Upstream Gemini errors/timeouts returned `null` silently with zero server diagnostics. | Added non-sensitive `console.warn` outside `test` logging only HTTP status or `Error.name` (never API keys or user briefs). |
 | 14 | `src/components/calculator/AiAdvisorPanel.tsx:126-156` | Low | Applying a recommendation parsed `targetBudgetRaw` without validating `Number.isFinite` / `> 0` and silently cleared `narrative`. | Validated typed budget fallback (`Number.isFinite && > 0`) and noted `(AI summary cleared for updated scope)` in the toast when a narrative is reset. |
 | 15 | `src/components/calculator/DownloadPDF.tsx:1,17-22,33-38,98,122,142,151,166,200-213` | Low | Export button lacked `isGenerating` double-click protection, and header/table colors used legacy slate/orange RGB values instead of `DESIGN.md` tokens. | Added `isGenerating` disabled state (`Generating PDF...`, reset in `finally`) and aligned banner/header RGB colors to obsidian (`[24, 23, 21]`) and terracotta (`[204, 91, 43]`). |
+
+---
+
+## Fixed on `agent/buildwise-frontend-tests`
+
+| # | File & Line | Severity | Finding | Fix Applied & Verification |
+|---|---|---|---|---|
+| 16 | `server/src/app.ts:33` | Low | Disallowed CORS origins passed a plain `Error` to `errorHandler`, returning `500 INTERNAL_ERROR` instead of `403`. | Passed `new AppError(403, "Origin not allowed by CORS", "CORS_FORBIDDEN")` while leaving allowed-origin behavior unchanged. Verified blocked `403 CORS_FORBIDDEN` and allowed `200` origin headers in `server/src/__tests__/api.test.ts`. |
 
 ---
 
