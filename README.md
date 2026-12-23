@@ -10,8 +10,8 @@ BuildWise is a full-stack TypeScript **MERN** web application for estimating res
 
 - **Hero Quick Estimator (`/`):** Interactive drag-or-type `ScrubField` (`src/components/reactbits/ScrubField.tsx`), rolling `Counter` rupee total, custom accessible `Select` dropdowns (`src/components/common/Select.tsx`), scroll-triggered `CountUp` stats (`500+`, `20+`, `100%`), `SpotlightCard` highlights, and 1-click carry-over into `/calculator`.
 - **Deterministic BOQ Cost Calculator (`/calculator`):** Computes total cost, duration bucket (`6–24` months), material quantities (`Cement`, `Steel`, `Bricks`, `Sand`, `Aggregate`, plus `Plumbing, Electrical & Hardware` lump sum), and `Basic`/`Standard`/`Premium` side-by-side tier comparison using `shared/domain.ts` and `shared/estimator.ts`. Supports `1–5` floors, `Tier 1 (Metro)` / `Tier 2 (City)` / `Tier 3 (Town)` multipliers, optional `5%` contingency buffer, and optional custom `₹/sq.ft` rate override.
-- **Visualizations & Proposal PDF:** Theme-aware `Chart.js` Cost Distribution Pie & ₹-scaled Material Cost Breakdown Bar charts (`src/components/calculator/CostPieChart.tsx`, `MaterialBarChart.tsx`) plus dynamic-import 2-page PDF export (`jsPDF` + `jspdf-autotable` in `DownloadPDF.tsx`).
-- **AI Scope & Budget Advisor (`/calculator`):** Parses natural-language project briefs (`"1800 sq ft G+1 duplex villa in Ranchi within 65 lakh"`) deterministically via regex (`shared/advisor.ts`), checks budget headroom/overage, offers up to 4 verified optimization scenarios with 1-click apply, optionally adds a Gemini narrative (`GEMINI_API_KEY`) via `POST /api/advisor/analyze`, and falls back to running the same deterministic engine locally if the API is offline.
+- **Visualizations & Proposal PDF:** Theme-aware `Chart.js` Cost Distribution Pie & ₹-scaled Material Cost Breakdown Bar charts (`src/components/calculator/CostPieChart.tsx`, `MaterialBarChart.tsx`) plus dynamic-import 2-page PDF export (`jsPDF` + `jspdf-autotable` in `DownloadPDF.tsx`) with `isGenerating` double-click protection and `DESIGN.md` obsidian (`[24, 23, 21]`) / terracotta (`[204, 91, 43]`) banner and table header colors.
+- **AI Scope & Budget Advisor (`/calculator`):** Parses natural-language project briefs (`"1800 sq ft G+1 duplex villa in Ranchi within 65 lakh"`) deterministically via regex (`shared/advisor.ts`), suppresses `parsedBrief` when explicit `input` is supplied (so extracted tags always match the computed estimate), checks budget headroom/overage, offers up to 4 verified optimization scenarios with 1-click apply, optionally adds a Gemini narrative (`GEMINI_API_KEY`) via `POST /api/advisor/analyze`, and falls back to running the same deterministic engine locally if the API is offline.
 - **Portfolio, Services & Gallery (`/about`, `/services`, `/projects`, `/gallery`):** Category-filtered case studies, keyboard-accessible lightbox (`Escape`, `ArrowLeft`, `ArrowRight`), and `"Estimate Similar"` query-string calculator prefill.
 - **Cloud Workspace & Guest Fallback (`/login`, `/dashboard`, `/contact`):** HTTP-only JWT cookie auth, owner-scoped project CRUD, server-recomputed estimate saving (ignoring tampered client totals), sequential local-draft-to-cloud sync, saved estimate cost bar chart, and persisted contact inquiries. When signed out or offline, saving falls back cleanly to browser `localStorage` (up to `10` items).
 - **Light / Dark / System Theming:** Pre-paint script in `index.html`, `ThemeContext.tsx`, `ThemeToggle.tsx` (desktop header + mobile drawer), `@theme inline` CSS tokens in `src/index.css`, and theme-aware `Select`, `Chart.js`, and toast notifications.
@@ -119,16 +119,16 @@ npm run dev
 | Method & Path | Auth | Description |
 |---|---|---|
 | `GET /api/health` | Public | API & Mongoose connection status |
-| `POST /api/auth/register` | Public | Register user (`bcryptjs` cost 12) & set HTTP-only JWT cookie |
+| `POST /api/auth/register` | Public | Register user (`bcryptjs` cost 12, returns `409 EMAIL_EXISTS` on duplicate email including Mongo `11000` race) & set HTTP-only JWT cookie |
 | `POST /api/auth/login` | Public | Authenticate user & set HTTP-only JWT cookie |
 | `POST /api/auth/logout` | Public | Clear authentication cookie |
 | `GET /api/auth/me` | Cookie | Return authenticated user |
 | `GET / POST /api/projects` | Cookie | List or create owner-scoped projects |
-| `GET / PATCH / DELETE /api/projects/:id` | Cookie | Read, update, or delete owned project (preserves estimates with `project: null`) |
+| `GET / PATCH / DELETE /api/projects/:id` | Cookie | Read, update (`PATCH` uses explicit optional `updateProjectSchema` requiring at least one field; omitted fields preserved), or delete owned project (preserves estimates with `project: null`) |
 | `GET / POST /api/estimates` | Cookie | List (optional `?projectId=`) or create server-recomputed estimates |
 | `GET / DELETE /api/estimates/:id` | Cookie | Read or delete owned estimate |
 | `POST /api/inquiries` | Public | Validate and persist a contact inquiry (`status: "new"`) |
-| `POST /api/advisor/analyze` | Public | Deterministic brief parse + BOQ optimization + optional Gemini narrative |
+| `POST /api/advisor/analyze` | Public | Deterministic brief parse (`parsedBrief` suppressed when explicit `input` is provided) + BOQ optimization + optional Gemini narrative |
 
 ---
 
@@ -165,10 +165,10 @@ npm --prefix server run build
 
 - **Indicative static rates:** Baseline rates in `shared/domain.ts` are fixed planning constants (`rateVersion: "v1"`), not live market quotes or contractor bids.
 - **No inquiry admin inbox:** `POST /api/inquiries` persists submissions to MongoDB, but there is no admin `GET`/`PATCH` API or dashboard UI to review them yet.
-- **PDF export in Dark Mode:** `DownloadPDF.tsx` captures `<canvas>` charts directly (`toBase64Image()`); in dark theme, light chart labels/ticks can appear faint on white PDF pages, and PDF header colors still use legacy slate/orange RGB values rather than `DESIGN.md` tokens.
-- **Single-instance rate limiting & auth scope:** `express-rate-limit` uses in-memory stores (`/api/projects` and `/api/estimates` have no dedicated limiters), and 7-day JWT cookies lack refresh rotation, revocation, password reset, email verification, or CSRF double-submit tokens.
+- **PDF export in Dark Mode:** `DownloadPDF.tsx` uses `DESIGN.md` obsidian (`[24, 23, 21]`) / terracotta (`[204, 91, 43]`) banner and table colors and guards against double-clicks with `isGenerating`, but still captures `<canvas>` charts directly (`toBase64Image()`), so light chart labels/ticks in dark theme can appear faint on white PDF pages.
+- **Single-instance rate limiting & auth scope:** `/api/projects` and `/api/estimates` use `workspaceLimiter` (`120` req / 15 min; `1000` in `test`), alongside limiters on auth, inquiries, and advisor, but `express-rate-limit` uses default in-memory stores rather than Redis. Stateless 7-day JWT cookies also lack refresh rotation, revocation, password reset, email verification, or CSRF double-submit tokens.
 - **Guest fallback limits:** `localStorage` history is capped at `10` entries on a single browser, and cloud sync on login uploads drafts sequentially (non-transactional).
-- **Review backlog:** See [`docs/BUG_REVIEW.md`](./docs/BUG_REVIEW.md) for the full list of findings, severities, and suggested fixes (including the sub-sq.ft BOQ rounding edge case in `shared/estimator.ts`).
+- **Review backlog:** See [`docs/BUG_REVIEW.md`](./docs/BUG_REVIEW.md) for fixed and deferred findings. The sub-sq.ft BOQ rounding overflow edge case in `shared/estimator.ts` is **not** fixed on this branch (its fix lives on `agent/boq-tests`, pending merge).
 
 ---
 
