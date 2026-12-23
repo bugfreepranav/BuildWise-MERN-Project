@@ -2,6 +2,8 @@
 
 A code-grounded guide to how BuildWise works end to end, citing real modules, formulas, schemas, API routes, fallbacks, and interview talking points.
 
+> **Branch Baseline:** Current behavior below describes **`master` (`cb5c1df`)**. Items marked **pending `agent/boq-tests` (`2c15846`)** or **pending `agent/buildwise-docs-sync` (`1db5abf`, which includes `agent/buildwise-readme-review` `dd9057e` and `agent/buildwise-bugfix` `5be4ef4`)** are **not on `master` yet** and arrive when those branches merge.
+
 ---
 
 ## 1. What BuildWise Is & Overall Architecture
@@ -47,7 +49,7 @@ Users can:
 
 **Development proxy vs. production base URL:**
 - In local dev, `vite.config.js` proxies `/api/*` to `http://localhost:5000`.
-- In production, `resolveApiUrl` (`src/services/api.ts`) prefixes requests with `VITE_API_URL` (trailing slashes stripped). If `VITE_API_URL` is unset and the host returns HTML (e.g., SPA fallback) or a network error/`>= 502`, `apiFetch` throws `ApiError` with `isUnavailable: true` and `code: "API_UNAVAILABLE"`.
+- In production, `resolveApiUrl` (`src/services/api.ts`) prefixes requests with `VITE_API_URL` (trailing slashes stripped). On `master`, any non-JSON response throws `ApiError` with `isUnavailable: true` (`API_UNAVAILABLE`). **Pending `agent/buildwise-docs-sync` (`5be4ef4`):** narrows `API_UNAVAILABLE` to non-JSON `response.ok`, `404`, or `>= 502` responses so HTML `500` error pages throw `HTTP_ERROR` (`isUnavailable: false`) instead of looking like an offline backend.
 
 ---
 
@@ -96,6 +98,7 @@ Defined in `shared/estimator.ts` and validated by `calculatorSchema` in `shared/
 7. **Reconciled BOQ line items:**
    - Each unit rate is `Math.round(baseRate * cityMultiplier)`.
    - If the sum of raw material costs (`rawSum`) exceeds `materialsBudget` (for example under a very low `customRatePerSqft`), every line item is scaled by `scaleRatio = materialsBudget / rawSum` and its displayed `unitRate` is adjusted proportionally (`Math.round(cost / quantity)`).
+   - **Rounding-overflow edge case:** On `master`, per-line rounding of scaled grey-structure items can overshoot `materialsBudget` by `₹1` on tiny schema-valid areas (e.g., `0.025` sq.ft). **Pending `agent/boq-tests` (`2c15846`, `shared/estimator.ts`):** adds a `while (overflow > 0)` clamp that subtracts `₹1` from the largest positive grey-structure item (recomputing `unitRate = Math.round(item.cost / item.quantity)` when `scaleRatio !== 1` and `item.quantity` is set), alongside edge-case coverage in `shared/estimator.test.ts`.
    - Whatever remains (`Math.max(0, materialsBudget - greyStructureTotal)`) becomes the `"Plumbing, Electrical & Hardware"` lump-sum item (`key: "otherMaterials"`, `quantity: null`, `unitRate: null`), so the BOQ table sums accurately to `costBreakdown.materials`.
 8. **Duration (`estimateDuration`):** Based on `scaledArea = totalArea * durationFactor`: `< 1000` → `"6 - 8 Months"`, `< 2200` → `"8 - 12 Months"`, `< 4500` → `"12 - 18 Months"`, otherwise `"18 - 24 Months"`.
 9. **Tier comparison:** `calculateEstimate` calls `buildCoreEstimate` three times across `QUALITY_TYPES` with `customRatePerSqft: undefined` so market-rate tiers remain comparable even when the user enters a custom rate override.
@@ -119,7 +122,7 @@ Defined in `shared/estimator.ts` and validated by `calculatorSchema` in `shared/
   - `/api/auth`: `30` requests / 15 min (`1000` when `NODE_ENV === "test"`)
   - `/api/inquiries`: `15` requests / 15 min (`1000` in test)
   - `/api/advisor`: `40` requests / 15 min (`1000` in test)
-  - `/api/projects` and `/api/estimates` do **not** currently have dedicated rate limiters attached.
+  - `/api/projects` and `/api/estimates` have **no** dedicated rate limiters on `master`. **Pending `agent/buildwise-docs-sync` (`5be4ef4`, `server/src/app.ts`):** attaches `workspaceLimiter` (`120` requests / 15 min; `1000` in test) to both routers.
 - **Error handling (`server/src/middleware/errorHandler.ts`):** Maps `AppError` → its status/code, `ZodError` → `400 VALIDATION_ERROR` (with `err.flatten()`), Mongoose `CastError` → `400 INVALID_ID`, Mongoose `ValidationError` → `400 VALIDATION_ERROR`, Mongo duplicate key `11000` → `409 CONFLICT`, unknown `/api/*` → `404 NOT_FOUND`, and everything else → `500 INTERNAL_ERROR`.
 - **Env validation (`server/src/config/env.ts`):** Parsed via Zod. In `production`, missing `MONGODB_URI` or missing/`< 32`-char `JWT_SECRET` throws on startup. Outside production, it falls back to `mongodb://127.0.0.1:27017/buildwise` and a hardcoded `DEV_FALLBACK_SECRET`.
 
@@ -128,29 +131,29 @@ Defined in `shared/estimator.ts` and validated by `calculatorSchema` in `shared/
 | Method & Path | Auth | Validation Schema (`shared/schemas.ts`) | Behavior |
 |---|---|---|---|
 | `GET /api/health` | Public | — | Returns `{ ok: true, service: "buildwise-api", db }` using Mongoose `readyState` (`getDbStatus()`). |
-| `POST /api/auth/register` | Public | `registerSchema` | Checks duplicate email (`409 EMAIL_EXISTS`), hashes password with `bcryptjs` (cost `12`), creates user, signs 7-day JWT cookie, returns `201`. |
+| `POST /api/auth/register` | Public | `registerSchema` | Checks duplicate email (`409 EMAIL_EXISTS`), hashes password with `bcryptjs` (cost `12`), creates user, signs 7-day JWT cookie, returns `201`. **Pending `agent/buildwise-docs-sync` (`5be4ef4`):** also catches Mongo duplicate-key `code === 11000` races to return `409 EMAIL_EXISTS` instead of generic `CONFLICT`. |
 | `POST /api/auth/login` | Public | `loginSchema` | Queries `+passwordHash`, verifies with `bcrypt.compare`, sets cookie, returns `{ user: { id, name, email } }` or `401 INVALID_CREDENTIALS`. |
 | `POST /api/auth/logout` | Public | — | Clears auth cookie (`clearAuthCookie`), returns `{ ok: true }`. |
 | `GET /api/auth/me` | Cookie | — | Looks up `req.userId` (`.lean()`); returns user or `401`. |
 | `GET /api/projects` | Cookie | — | Lists projects where `owner: userId`, sorted newest first. |
 | `POST /api/projects` | Cookie | `createProjectSchema` | Creates project scoped to `owner: userId`, returns `201`. |
 | `GET /api/projects/:id` | Cookie | ObjectId check | Returns project if owned by `userId`, else `404` (never leaks existence). |
-| `PATCH /api/projects/:id` | Cookie | `updateProjectSchema` | Updates owned project via `$set` with `returnDocument: "after"` and `runValidators: true`. |
+| `PATCH /api/projects/:id` | Cookie | `updateProjectSchema` | Updates owned project via `$set` with `returnDocument: "after"` and `runValidators: true`. On `master`, `updateProjectSchema` uses `createProjectSchema.partial()` (which preserves `.default(...)` wrappers). **Pending `agent/buildwise-docs-sync` (`5be4ef4`, `shared/schemas.ts`):** replaces it with explicit optional fields (no `.default()`) plus `.refine((v) => Object.keys(v).length > 0)` so `{}` fails with `400 VALIDATION_ERROR` and omitted fields are preserved. |
 | `DELETE /api/projects/:id` | Cookie | ObjectId check | Deletes owned project and **unlinks** its estimates (`project: null`) so estimate history is preserved. |
 | `GET /api/estimates` | Cookie | Optional `?projectId=` ObjectId check | Lists estimates owned by `userId`, populating `project` (`name`, `constructionType`). |
 | `POST /api/estimates` | Cookie | `createEstimateSchema` | Verifies optional `projectId` belongs to `userId`, recomputes `result = calculateEstimate(input)`, stores with `rateVersion: "v1"`, returns `201`. |
 | `GET /api/estimates/:id` | Cookie | ObjectId check | Returns owned estimate with populated project, else `404`. |
 | `DELETE /api/estimates/:id` | Cookie | ObjectId check | Deletes owned estimate, returns `{ ok: true }`. |
 | `POST /api/inquiries` | Public | `contactSchema` | Persists public contact inquiry with `status: "new"`, returns `201`. |
-| `POST /api/advisor/analyze` | Public | `advisorRequestSchema` | Parses brief (if provided), computes BOQ + advisory deterministically, optionally enriches with Gemini narrative. |
+| `POST /api/advisor/analyze` | Public | `advisorRequestSchema` | Parses brief (if provided), computes BOQ + advisory deterministically, optionally enriches with Gemini narrative. **Pending `agent/buildwise-docs-sync` (`5be4ef4`, `server/src/routes/advisor.ts`):** suppresses `parsedBrief` (`!input && brief ? parseProjectBrief(brief) : null`) when explicit `input` drives the estimate. |
 
 ### Auth Cookie & Guest Fallback
 
 - **Cookies (`server/src/middleware/auth.ts`):** 7-day JWT signed with `HS256` default (`{ sub: userId }`), stored in `COOKIE_NAME` (default `buildwise_token`) with `httpOnly: true`, `sameSite: isProd ? "none" : "lax"`, `secure: isProd`, `path: "/"`, `maxAge: 7 days`. Cross-origin Vercel → Render cookies rely on `sameSite: "none"` + `secure: true` over HTTPS.
 - **Guest fallback (`src/context/AuthContext.tsx`, `src/utils/history.ts`, `src/pages/Dashboard.tsx`):**
-  - On mount, `AuthProvider` queries `GET /api/auth/me` (`retry: false`, `staleTime: 60_000`). A `401` resolves cleanly to `user: null` (signed-out guest); a network/HTML/`>= 502` `ApiError` marks `isBackendAvailable = false`.
-  - When unauthenticated (or backend offline), saving an estimate writes to `localStorage` under `buildwise_estimate_history_v1` (capped at `MAX_HISTORY_ITEMS = 10`, validated on read with `isValidSavedEstimate`, and wrapped in `try/catch` for malformed JSON or storage errors).
-  - After signing in, `Dashboard.tsx` shows a banner offering **"Sync Local Drafts to Cloud"**, which uploads each local estimate sequentially (`for (const item of items) await estimatesApi.create(...)`) and clears `localStorage` on success.
+  - On mount, `AuthProvider` queries `GET /api/auth/me` (`retry: false`, `staleTime: 60_000`). A `401` resolves cleanly to `user: null` (signed-out guest); a network/HTML/`>= 502` `ApiError` marks `isBackendAvailable = false`. **Pending `agent/buildwise-docs-sync` (`5be4ef4`):** exposes `recheckBackend` (`refetch()`) and adds a **Retry connection** button to `/login`'s offline banner.
+  - When unauthenticated (or backend offline), saving an estimate writes to `localStorage` under `buildwise_estimate_history_v1` (capped at `MAX_HISTORY_ITEMS = 10`, validated on read with `isValidSavedEstimate`, and wrapped in `try/catch` for malformed JSON or storage errors). **Pending `agent/buildwise-docs-sync` (`dd9057e`):** tightens `isValidSavedEstimate` to require finite `totalCost`, array `boqItems`/`tierComparison`, and object `materials`/`costBreakdown`; wraps `ResultCard` `onSave` in `try/catch` and adds `onError` toasts to `Dashboard` delete mutations.
+  - After signing in, `Dashboard.tsx` shows a banner offering **"Sync Local Drafts to Cloud"**, which uploads each local estimate sequentially (`for (const item of items) await estimatesApi.create(...)`). On `master`, `localStorage` is only cleared in `onSuccess` after the entire loop completes; **pending `agent/buildwise-docs-sync` (`5be4ef4`):** deletes each draft immediately after its own `POST` succeeds (`deleteEstimateFromHistory(item.id)`) and invalidates `["estimates"]` on both success and error so retries do not duplicate uploaded items.
   - On `/contact`, if `inquiriesApi.submit` throws `ApiError` with `isUnavailable: true`, the form shows an info toast noting validation succeeded while the cloud API is offline.
 
 ### MongoDB Models (`server/src/models/`)
@@ -173,7 +176,7 @@ The advisor deliberately splits **deterministic parsing and math** from **option
    - **Budget extraction (`extractBudgetInr`):** Supports `cr`/`crore`, `lakh`/`lac`/`l`, and `₹`/`rs`/`inr` values `>= 100,000`.
    - **Area:** Matches `sq.ft`/`sqft`/`square feet`/`sft` within `100..1,000,000`; defaults to `1500` sq.ft and logs an assumption.
    - **Floors:** Supports `G+0`..`G+4` (mapped to `1..5`), explicit `1–5 floors/storeys/stories/levels`, or `duplex` (`2`); defaults to `1`.
-   - **Type, quality, city tier & contingency:** Keyword matching (`commercial/office/retail...`, `villa/duplex/bungalow...`, `premium/luxury...`, `basic/economy...`, metro cities → Tier 1, town/rural → Tier 3, named Tier 2 cities like Ranchi/Jaipur → Tier 2, `contingency/buffer/approval/margin` → `true`), logging every assumption applied.
+   - **Type, quality, city tier & contingency:** Keyword matching (`commercial/office/retail...`, `villa/duplex/bungalow...`, `premium/luxury...`, `basic/economy...`, metro cities → Tier 1, town/rural → Tier 3, named Tier 2 cities like Ranchi/Jaipur → Tier 2, `contingency/buffer/approval/margin` → `true`), logging every assumption applied. **Pending `agent/buildwise-docs-sync` (`5be4ef4`, `shared/advisor.ts`):** tightens bare `margin` to `(?:safety|cost)\s+margin` so unrelated phrases like `"small margin of error"` do not trigger the 5% contingency buffer.
 2. **Deterministic BOQ analysis (`analyzeEstimateBudget` in `shared/advisor.ts`):**
    - Calls `calculateEstimate` (or reuses `precomputed`).
    - Identifies top 2 primary material cost drivers (excluding `otherMaterials`) plus material & labour percentage shares.
@@ -188,10 +191,10 @@ The advisor deliberately splits **deterministic parsing and math** from **option
    - If `GEMINI_API_KEY` is unset, immediately returns `null` (`mode: "deterministic"`).
    - Otherwise sends a `POST` to `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent` (default model `gemini-2.5-flash`) with header `x-goog-api-key`, `temperature: 0.2`, `maxOutputTokens: 260`, and `AbortSignal.timeout(6000)`.
    - The prompt instructs Gemini strictly to summarize in 3 bullets and **only cite the numbers supplied**.
-   - Any non-OK HTTP status, timeout, network error, or empty candidate text returns `null` — the endpoint still responds `200` with `mode: "deterministic"` and full verified BOQ/advisory data.
+   - Any non-OK HTTP status, timeout, network error, or empty candidate text returns `null` — the endpoint still responds `200` with `mode: "deterministic"` and full verified BOQ/advisory data. **Pending `agent/buildwise-docs-sync` (`5be4ef4`):** logs a non-sensitive `console.warn` outside `test` containing only the HTTP status or `Error.name` (never API keys or user briefs).
 4. **Frontend offline fallback (`src/components/calculator/AiAdvisorPanel.tsx`):**
    - Validates input client-side with `advisorRequestSchema`, then calls `POST /api/advisor/analyze`.
-   - If `advisorApi.analyze` throws `ApiError` with `isUnavailable: true` (e.g., backend offline in standalone Vercel deployment), `runLocalAdvisor` executes the **exact same** `parseProjectBrief`, `calculateEstimate`, and `analyzeEstimateBudget` in the browser and renders `mode: "deterministic"`.
+   - If `advisorApi.analyze` throws `ApiError` with `isUnavailable: true` (e.g., backend offline in standalone Vercel deployment), `runLocalAdvisor` executes the **exact same** `parseProjectBrief`, `calculateEstimate`, and `analyzeEstimateBudget` in the browser and renders `mode: "deterministic"`. **Pending `agent/buildwise-docs-sync` (`5be4ef4`):** mirrors `parsedBrief` suppression (`!params.input && params.brief`), validates typed `targetBudgetRaw` fallback (`Number.isFinite && > 0`), and notes `(AI summary cleared for updated scope)` in the toast when applying a recommendation clears a prior narrative.
 
 ---
 
@@ -215,15 +218,16 @@ The advisor deliberately splits **deterministic parsing and math** from **option
 | Client calculator | `src/components/calculator/{AiAdvisorPanel,CalculatorForm,ResultCard,CostPieChart,MaterialBarChart,DownloadPDF}.tsx` | Advisor UI, RHF calculator, BOQ & charts, dynamic PDF export |
 | Client UI & polish | `src/components/common/{Navbar,Footer,Select,ThemeToggle}.tsx`, `src/components/reactbits/{Counter,CountUp,ScrubField,SpotlightCard}.tsx` | Navigation, custom ARIA dropdown, theme switcher, React Bits adaptations |
 | Client utilities | `src/utils/{constants,estimator,schemas,history,theme}.ts` | Re-exports, `localStorage` history, URL prefill builder, theme helpers |
-| Tests | `shared/advisor.test.ts`, `src/utils/*.test.ts`, `src/services/api.test.ts`, `server/src/__tests__/api.test.ts`, `e2e/smoke.spec.ts` | Unit, API integration (`mongodb-memory-server`), and Playwright E2E tests |
+| Tests | `shared/advisor.test.ts`, `src/utils/*.test.ts`, `src/services/api.test.ts`, `server/src/__tests__/api.test.ts`, `e2e/smoke.spec.ts` (+ `shared/estimator.test.ts` pending `agent/boq-tests`) | Unit, API integration (`mongodb-memory-server`), and Playwright E2E tests |
 | CI & Deploy | `.github/workflows/ci.yml`, `render.yaml`, `vercel.json`, `vite.config.js`, `playwright.config.ts` | CI pipeline, hosting configs, dev proxy |
 | Docs | `DESIGN.md`, `PROJECT_STATUS.md`, `README.md`, `docs/EXPLAINER.md` | Design tokens, status/roadmap, setup guide, this explainer |
 
 **Known placeholders / incomplete items in code:**
 - `server/src/models/Inquiry.ts` has no read/update admin endpoint or UI inbox.
 - `Estimate.rateVersion` is hardcoded to `"v1"`; `shared/domain.ts` rates are static indicative baselines (no live pricing API or city-editable rate cards).
-- `src/components/calculator/DownloadPDF.tsx` still uses legacy slate/orange RGB colors (`[15, 23, 42]`, `[249, 115, 22]`) rather than `DESIGN.md`'s `#181715` / `#cc5b2b`.
+- `src/components/calculator/DownloadPDF.tsx`: on `master`, uses legacy slate/orange RGB colors (`[15, 23, 42]`, `[249, 115, 22]`) and lacks `try/catch` or double-click protection. **Pending `agent/buildwise-docs-sync` (`dd9057e` + `5be4ef4`):** adds `try/catch` with error toast, `isGenerating` disabled state (`Generating PDF...`, reset in `finally`), and `DESIGN.md` obsidian (`[24, 23, 21]`) / terracotta (`[204, 91, 43]`) banner and table header colors. Dark Mode `<canvas>` chart capture (light ticks/labels on white PDF pages) remains deferred on both.
 - `server/src/middleware/auth.ts` has no password-reset, email verification, refresh token, or revocation flow.
+- `shared/estimator.ts`: sub-sq.ft BOQ rounding overshoot (`master`) is fixed on pending `agent/boq-tests` (`2c15846`), not yet on `master`.
 
 ---
 
@@ -278,29 +282,34 @@ Triggered on every `push` and `pull_request` targeting `master` or `main`, runni
 
 ---
 
-## 8. Likely Interview Questions & Defensible Answers
+## 8. Defend It in Interview (Code-Grounded Q&A)
 
 **Q: Why share `shared/` between frontend and backend instead of duplicating logic?**
-A: Cost calculations, validation bounds, and the brief parser must agree everywhere. Putting `domain.ts`, `estimator.ts`, `advisor.ts`, and `schemas.ts` in `shared/` eliminates drift between client preview, offline fallback, and server persistence. Even better, `POST /api/estimates` ignores any client-submitted totals and recomputes `calculateEstimate(input)` on the server, preventing tampering while guaranteeing identical numbers. The trade-off is slightly trickier TS/Vitest resolution (`server/tsconfig.json` path mapping to `zod/index.d.ts`, `server/vitest.config.ts` alias, and mandatory `.js` relative import suffixes for `NodeNext`).
+A: Cost math, Zod bounds, and brief parsing must match across preview, offline fallback, and persistence. Sharing `domain.ts`, `estimator.ts`, `advisor.ts`, and `schemas.ts` avoids drift, and `POST /api/estimates` ignores client-submitted totals and recomputes `calculateEstimate(input)` on the server. Trade-off: `server/tsconfig.json` and `server/vitest.config.ts` must alias `zod`, and `shared/` uses `.js` relative imports for `NodeNext`.
 
-**Q: Why split the AI Scope & Budget Advisor into a deterministic engine plus an optional LLM narrative?**
-A: LLMs hallucinate arithmetic, drop rounding rules, and fail or time out unpredictably. In BuildWise, regex parsing (`parseProjectBrief`), BOQ math (`calculateEstimate`), and optimization scenarios (`analyzeEstimateBudget`) run deterministically with zero API cost, so every rupee figure and delta is reproducible and testable. Gemini (`server/src/services/llmAdvisor.ts`) is strictly a summarizing prose layer with a 6s timeout and `temperature: 0.2`; if `GEMINI_API_KEY` is missing or the upstream API returns an error, the endpoint gracefully degrades to `mode: "deterministic"` with `200 OK`.
+**Q: How does the BOQ engine stay deterministic and prevent rounding drift?**
+A: Every multiplier and rate in `shared/domain.ts` is static (`rateVersion: "v1"`), quantities round up (`Math.ceil`), and `mepAndMisc` / `otherMaterials` absorb remainders so buckets and BOQ rows reconcile. On `master`, scaled grey-structure rows can still overshoot `materialsBudget` by `₹1` on tiny areas (e.g., `0.025` sq.ft); pending `agent/boq-tests` (`2c15846`) adds a `while (overflow > 0)` clamp on the largest positive row and tests edge cases in `shared/estimator.test.ts`.
+
+**Q: What subtle Zod bug did you catch with `PATCH /api/projects/:id`?**
+A: On `master`, `updateProjectSchema` uses `createProjectSchema.partial()`, which keeps `.default(...)` wrappers active in Zod — empty `{}` payloads pass validation and omitting `location`/`description`/`constructionType` resets them to defaults during a rename. Pending `agent/buildwise-docs-sync` (`5be4ef4`) fixes it with explicit optional fields (no `.default()`) plus `.refine((v) => Object.keys(v).length > 0)`.
+
+**Q: Why split the AI Scope & Budget Advisor into deterministic logic plus an optional LLM?**
+A: LLMs hallucinate arithmetic and time out unpredictably. `parseProjectBrief`, `calculateEstimate`, and `analyzeEstimateBudget` run deterministically with zero API cost so every figure and recommendation delta is reproducible. Gemini (`server/src/services/llmAdvisor.ts`) only summarizes supplied numbers (`temperature: 0.2`, `maxOutputTokens: 260`, `AbortSignal.timeout(6000)`) and falls back to `mode: "deterministic"` (`200 OK`) if unset or failing.
+
+**Q: What guardrails protect the advisor against misleading outputs?**
+A: The prompt forbids inventing numbers, `advisorRequestSchema` bounds inputs client- and server-side, and pending `agent/buildwise-docs-sync` (`5be4ef4`) adds three more guards: suppressing `parsedBrief` when explicit `input` overrides `brief`, tightening bare `"margin"` to `(?:safety|cost)\s+margin`, validating `targetBudgetRaw` (`Number.isFinite && > 0`) on recommendation apply, noting when an old AI narrative is cleared, and logging only non-sensitive HTTP status/`Error.name` warnings outside `test`.
+
+**Q: Why HTTP-only JWT cookies, and what are the auth trade-offs?**
+A: Storing the 7-day JWT in an `httpOnly` cookie (`sameSite: "none"` + `secure` in production for Vercel → Render) prevents JS token theft via XSS. Pre-check returns `409 EMAIL_EXISTS` (pending `5be4ef4` also maps Mongo `11000` race errors to `EMAIL_EXISTS`). Trade-off: no refresh rotation, revocation list, password reset, email verification, or CSRF double-submit token yet — CORS allowlisting (`CLIENT_ORIGIN`) is the primary cross-origin guard today.
 
 **Q: What are the trade-offs of the guest `localStorage` fallback?**
-A: It makes the core calculator, charts, PDF export, and advisor immediately usable without signup or even a running backend (useful for standalone Vercel demos and low-friction onboarding). The downsides are: capped history (`10` items), single-device/browser storage, no cross-device sync or project folders, data loss if storage is cleared, and extra client complexity (tracking `isBackendAvailable` in `AuthContext`, sequential `for` loop cloud sync on login, and non-transactional partial-sync risk if a request fails mid-loop).
+A: Visitors can use the calculator, charts, PDF export, and deterministic advisor immediately without signup or a live backend. Limits: `10`-item cap in one browser, no cross-device sync or project folders, data loss on storage clear, and sequential `POST` uploads on login. Pending `agent/buildwise-docs-sync` mitigates two sharp edges: strict `isValidSavedEstimate` checks (`dd9057e`) and deleting each draft immediately after its own `POST` succeeds (`5be4ef4`) so retries never duplicate uploaded items.
 
-**Q: How did you structure your testing strategy across layers?**
-A: Three layers matching risk:
-1. **Pure unit tests (root Vitest):** Fast checks for BOQ math/reconciliation/schemas (`src/utils/estimator.test.ts`), brief parsing & budget scenarios (`shared/advisor.test.ts`), `apiFetch` error classification (`src/services/api.test.ts`), `localStorage` recovery (`src/utils/history.test.ts`), and theme resolution (`src/utils/theme.test.ts`).
-2. **Backend integration tests (`server/` Vitest + Supertest + `mongodb-memory-server`):** Exercises the real Express app, Zod middleware, bcrypt hashing, HTTP-only cookies, cross-user `404` isolation, tampered-total recomputation, project-delete unlinking, inquiries, and mocked Gemini success + `503` fallback against an ephemeral real MongoDB binary.
-3. **Browser E2E (`e2e/smoke.spec.ts`, Playwright):** Verifies production-built routing, Hero-to-Calculator state carry-over (custom `Select` + `ScrubField` + `Counter`), inline validation, lightbox keyboard handling, offline advisor fallback, and Light/Dark/System theme persistence across reloads.
+**Q: How does the client distinguish an offline API from a real backend crash?**
+A: `apiFetch` flags errors with `isUnavailable: true` so guest/offline fallbacks only trigger when the API is unreachable. On `master`, any non-JSON response sets `isUnavailable: true`; pending `agent/buildwise-docs-sync` (`5be4ef4`) narrows that to non-JSON `response.ok`, `404`, or `>= 502` responses (treating HTML `500` as `HTTP_ERROR` with `isUnavailable: false`) and adds `recheckBackend` / **Retry connection** on `/login` so transient failures aren't stuck for `60s`.
 
-Gap to admit honestly: Playwright CI runs against `vite preview` with no live backend, so authenticated cloud CRUD and PDF binary contents aren't exercised end-to-end in CI, and `src/components/reactbits/` has no dedicated unit tests.
+**Q: How is testing structured, and what is NOT covered in CI?**
+A: Three layers: fast root Vitest unit tests (`src/utils/*.test.ts`, `src/services/api.test.ts`, `shared/advisor.test.ts`, plus `shared/estimator.test.ts` pending `agent/boq-tests`), Express + Supertest + `mongodb-memory-server` integration tests (`server/src/__tests__/api.test.ts`, covering auth, cross-user `404` isolation, tampered-total recomputation, and mocked Gemini fallback), and Playwright E2E (`e2e/smoke.spec.ts`). Honest gap: CI runs Playwright against `vite preview` with no Express/MongoDB backend, so authenticated cloud CRUD and PDF binary contents are not exercised end-to-end in CI.
 
-**Q: Where are the current security and scaling limits?**
-A:
-- **In-memory rate limits:** `express-rate-limit` stores counters in process memory — fine for a single Render instance, broken across multiple replicas (would need a shared store like Redis). Also, `/api/projects` and `/api/estimates` lack rate limiters.
-- **Auth session model:** 7-day stateless JWT cookies have no refresh flow, revocation list, or CSRF double-submit token (production uses `SameSite=None; Secure` for cross-origin Vercel → Render calls; CORS restricts origins to `CLIENT_ORIGIN`).
-- **MongoDB schema & queries:** `Estimate.input` and `Estimate.result` are `Mixed` (relying on Zod at the route layer), `rateVersion` is static `"v1"`, there are no compound indexes yet (e.g., `{ owner: 1, createdAt: -1 }`), and local-draft sync sends sequential `POST` requests rather than a bulk endpoint.
-- **Domain data:** Rates in `shared/domain.ts` are static indicative thumb-rules; real multi-city commercial use would require a versioned, editable rate-card collection.
-- **Upstream LLM latency:** `generateAdvisorNarrative` runs synchronously inside `POST /api/advisor/analyze` (up to 6s wait before falling back); high traffic could hold Express event-loop connections/slots or exhaust Gemini quota.
+**Q: Where are the current scaling and UX limits?**
+A: `express-rate-limit` uses in-memory stores (breaks across multiple replicas without Redis; `/api/projects` and `/api/estimates` also lack dedicated limiters on `master` until `workspaceLimiter` arrives in pending `5be4ef4`). `Estimate.input`/`result` are Mongoose `Mixed`, `rateVersion` is static `"v1"`, `Inquiry` has no admin inbox, `generateAdvisorNarrative` awaits up to 6s inside the request handler, and `DownloadPDF.tsx` captures `<canvas>` charts directly so Dark Mode labels can appear faint on white PDF pages (while `isGenerating` and `DESIGN.md` RGB colors arrive with pending `5be4ef4`).
