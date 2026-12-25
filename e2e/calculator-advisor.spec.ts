@@ -191,6 +191,67 @@ test("dashboard handles empty project list and empty cloud estimates state", asy
   );
 });
 
+test("calculator and advisor expose accessible labels, aria-invalid, describedby, and Select activedescendant", async ({
+  page,
+}) => {
+  await page.route("**/api/auth/me", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Unauthorized" }),
+    })
+  );
+
+  await page.goto("/calculator");
+
+  // Advisor section uses labelled heading and links error via aria-describedby
+  await expect(
+    page.getByRole("region", { name: "AI Scope & Budget Advisor" })
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Analyze & Optimize" }).click();
+  await expect(page.locator("#advisor-brief")).toHaveAttribute(
+    "aria-invalid",
+    "true"
+  );
+  await expect(page.locator("#advisor-brief")).toHaveAttribute(
+    "aria-describedby",
+    "advisor-error"
+  );
+
+  // Calculator area links validation error via aria-invalid and aria-describedby
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await expect(page.locator("#calc-area")).toHaveAttribute(
+    "aria-invalid",
+    "true"
+  );
+  await expect(page.locator("#calc-area")).toHaveAttribute(
+    "aria-describedby",
+    "calc-area-error"
+  );
+
+  // Custom Select updates aria-activedescendant during ArrowDown keyboard navigation
+  const typeCombo = page.locator("#calc-type");
+  await typeCombo.focus();
+  await page.keyboard.press("ArrowDown");
+  const activeId = await typeCombo.getAttribute("aria-activedescendant");
+  expect(activeId).toBeTruthy();
+  await page.keyboard.press("ArrowDown");
+  const nextActiveId = await typeCombo.getAttribute("aria-activedescendant");
+  expect(nextActiveId).toBeTruthy();
+  expect(nextActiveId).not.toBe(activeId);
+  await page.keyboard.press("Escape");
+
+  // Result region and BOQ table caption/column headers render properly
+  await page.locator("#calc-area").fill("1500");
+  await page.getByRole("button", { name: "Calculate Estimate" }).click();
+  await expect(
+    page.getByRole("region", { name: "Estimate summary and Bill of Quantities" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("table", { name: "Bill of quantities material breakdown" })
+  ).toBeVisible();
+});
+
 test("calculator tier switch, contingency toggle, and custom rate override update BOQ totals", async ({
   page,
 }) => {
