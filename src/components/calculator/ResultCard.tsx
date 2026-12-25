@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import type { Chart as ChartJS } from "chart.js";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Link2 } from "lucide-react";
+import { toast } from "react-toastify";
 import type { ProjectRecord } from "../../services/buildwiseApi";
 import type { EstimateResult } from "../../utils/estimator";
+import { buildShareProposalPath } from "../../utils/share";
 import CostPieChart from "./CostPieChart";
 import DownloadPDF from "./DownloadPDF";
 import MaterialBarChart from "./MaterialBarChart";
@@ -20,6 +22,7 @@ interface ResultCardProps {
   projects?: ProjectRecord[];
   isCloudSignedIn?: boolean;
   isSaving?: boolean;
+  showShareButton?: boolean;
   onSave?: (options?: SaveEstimateOptions) => Promise<void> | void;
 }
 
@@ -28,6 +31,7 @@ function ResultCard({
   projects = [],
   isCloudSignedIn = false,
   isSaving = false,
+  showShareButton = true,
   onSave,
 }: ResultCardProps) {
   const pieChartRef = useRef<ChartJS<"pie"> | undefined>(undefined);
@@ -63,6 +67,20 @@ function ResultCard({
       setLabel("");
     } catch {
       // Caller mutation onError handles user-facing error toast.
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    const sharePath = buildShareProposalPath(result, label.trim() || undefined);
+    const fullUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}${sharePath}`
+        : sharePath;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      toast.success("Read-only proposal link copied.");
+    } catch {
+      toast.info(`Share link: ${sharePath}`);
     }
   };
 
@@ -343,6 +361,17 @@ function ResultCard({
               : isCloudSignedIn
                 ? "Save Estimate to Cloud"
                 : "Save Estimate"}
+          </button>
+        )}
+
+        {showShareButton && (
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-bw-border bg-bw-surface px-6 py-3.5 text-sm font-medium text-bw-ink transition hover:bg-bw-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40 sm:w-auto"
+          >
+            <Link2 size={16} aria-hidden="true" />
+            Copy Share Link
           </button>
         )}
 

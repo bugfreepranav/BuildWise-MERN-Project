@@ -11,6 +11,7 @@ const Calculator = lazy(() => import("../pages/Calculator"));
 const Contact = lazy(() => import("../pages/Contact"));
 const Dashboard = lazy(() => import("../pages/Dashboard"));
 const Login = lazy(() => import("../pages/Login"));
+const ShareProposal = lazy(() => import("../pages/ShareProposal"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 
 function RouteFallback() {
@@ -35,6 +36,7 @@ function AppRoutes() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/share" element={<ShareProposal />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
