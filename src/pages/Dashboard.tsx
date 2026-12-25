@@ -23,6 +23,7 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { CONSTRUCTION_TYPES, type ConstructionType } from "../../shared/domain.js";
 import Select from "../components/common/Select";
+import EstimateCompareCard from "../components/dashboard/EstimateCompareCard";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { ApiError } from "../services/api";
@@ -506,6 +507,15 @@ function Dashboard() {
 
           <EstimateComparisonChart estimates={estimates} />
 
+          <EstimateCompareCard
+            items={estimates.map((e) => ({
+              id: e._id,
+              label: e.label,
+              projectName: getProjectName(e.project),
+              result: e.result,
+            }))}
+          />
+
           {estimates.length === 0 ? (
             <div className="rounded-2xl border border-bw-border bg-bw-surface p-12 text-center">
               <h2 className="font-display text-3xl font-normal text-bw-ink">
@@ -695,6 +705,16 @@ function Dashboard() {
             </div>
           </div>
         </div>
+
+        {localSaved.length >= 2 && (
+          <EstimateCompareCard
+            items={localSaved.map((item) => ({
+              id: item.id,
+              label: item.label,
+              result: item.result,
+            }))}
+          />
+        )}
 
         {localSaved.length === 0 ? (
           <div className="rounded-2xl border border-bw-border bg-bw-surface p-12 text-center">
