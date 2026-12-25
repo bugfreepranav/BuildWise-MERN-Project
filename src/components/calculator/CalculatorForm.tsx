@@ -257,7 +257,7 @@ function CalculatorForm() {
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="grid gap-5 md:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="calc-area"
                 className="mb-2 block text-sm font-medium text-bw-ink"
@@ -287,7 +287,7 @@ function CalculatorForm() {
               )}
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="calc-type"
                 className="mb-2 block text-sm font-medium text-bw-ink"
@@ -312,7 +312,7 @@ function CalculatorForm() {
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="calc-quality"
                 className="mb-2 block text-sm font-medium text-bw-ink"
@@ -337,7 +337,7 @@ function CalculatorForm() {
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="calc-location"
                 className="mb-2 block text-sm font-medium text-bw-ink"
@@ -362,7 +362,7 @@ function CalculatorForm() {
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="calc-floors"
                 className="mb-2 block text-sm font-medium text-bw-ink"
@@ -387,7 +387,7 @@ function CalculatorForm() {
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="calc-rate"
                 className="mb-2 block text-sm font-medium text-bw-ink"

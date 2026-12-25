@@ -191,7 +191,7 @@ function AiAdvisorPanel({
 
       <form onSubmit={handleAnalyze} noValidate className="mt-6 space-y-4">
         <div className="grid gap-4 md:grid-cols-4">
-          <div className="md:col-span-3">
+          <div className="min-w-0 md:col-span-3">
             <label
               htmlFor="advisor-brief"
               className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"
@@ -210,7 +210,7 @@ function AiAdvisorPanel({
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="advisor-budget"
               className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#a09d96]"

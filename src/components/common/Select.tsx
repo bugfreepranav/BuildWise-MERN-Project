@@ -167,7 +167,7 @@ function Select({
   };
 
   return (
-    <div ref={wrapperRef} className={`relative ${open ? "z-50" : "z-auto"}`}>
+    <div ref={wrapperRef} className={`relative min-w-0 ${open ? "z-50" : "z-auto"}`}>
       <button
         ref={triggerRef}
         id={id}
@@ -183,7 +183,7 @@ function Select({
         }
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={handleTriggerKeyDown}
-        className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40 ${SIZE_PADDING[size]} ${
+        className={`flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40 ${SIZE_PADDING[size]} ${
           open ? styles.triggerOpen : styles.triggerClosed
         }`}
       >
