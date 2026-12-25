@@ -176,9 +176,14 @@ function Select({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}
+        aria-activedescendant={
+          open && options[highlightedIndex]
+            ? `${listboxId}-opt-${highlightedIndex}`
+            : undefined
+        }
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={handleTriggerKeyDown}
-        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border text-left text-sm transition focus:outline-none ${SIZE_PADDING[size]} ${
+        className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40 ${SIZE_PADDING[size]} ${
           open ? styles.triggerOpen : styles.triggerClosed
         }`}
       >
@@ -212,12 +217,13 @@ function Select({
             return (
               <li key={option.value} role="none">
                 <button
+                  id={`${listboxId}-opt-${idx}`}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
                   onMouseEnter={() => setHighlightedIndex(idx)}
                   onClick={() => commitSelection(option.value)}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${stateClass}`}
+                  className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${stateClass}`}
                 >
                   <span className="truncate">{option.label}</span>
                   {isSelected && (

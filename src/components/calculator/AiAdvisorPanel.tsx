@@ -156,14 +156,20 @@ function AiAdvisorPanel({
   };
 
   return (
-    <section className="rounded-2xl border border-[#2e2c29] bg-[#181715] p-6 text-[#faf9f5] shadow-lg md:p-8">
+    <section
+      aria-labelledby="advisor-heading"
+      className="rounded-2xl border border-[#2e2c29] bg-[#181715] p-4 text-[#faf9f5] shadow-lg sm:p-6 md:p-8"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#2e2c29] bg-[#24221f] text-[#e8a55a]">
-            <Sparkles size={18} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#2e2c29] bg-[#24221f] text-[#e8a55a]">
+            <Sparkles size={18} aria-hidden="true" />
           </div>
           <div>
-            <h2 className="font-display text-2xl font-normal text-[#faf9f5]">
+            <h2
+              id="advisor-heading"
+              className="font-display text-2xl font-normal text-[#faf9f5]"
+            >
               AI Scope &amp; Budget Advisor
             </h2>
             <p className="text-xs text-[#a09d96]">
@@ -173,7 +179,10 @@ function AiAdvisorPanel({
           </div>
         </div>
 
-        <span className="rounded-full border border-[#2e2c29] bg-[#24221f] px-3 py-1 font-mono text-[11px] font-medium text-[#e8a55a]">
+        <span
+          aria-live="polite"
+          className="rounded-full border border-[#2e2c29] bg-[#24221f] px-3 py-1 font-mono text-[11px] font-medium text-[#e8a55a]"
+        >
           {analysis?.mode === "ai+deterministic"
             ? "AI Narrative + Deterministic BOQ"
             : "Deterministic BOQ Engine"}
@@ -194,8 +203,10 @@ function AiAdvisorPanel({
               type="text"
               value={brief}
               onChange={(e) => setBrief(e.target.value)}
+              aria-invalid={Boolean(errorMsg)}
+              aria-describedby={errorMsg ? "advisor-error" : undefined}
               placeholder="e.g. 1800 sq ft G+1 duplex villa in Ranchi within 65 lakh"
-              className="w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-4 py-3 text-sm text-[#faf9f5] placeholder-[#8e8b82] focus:border-[#cc5b2b] focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-4 py-3 text-sm text-[#faf9f5] placeholder-[#8e8b82] focus:border-[#cc5b2b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
             />
           </div>
 
@@ -209,12 +220,13 @@ function AiAdvisorPanel({
             <input
               id="advisor-budget"
               type="number"
+              inputMode="numeric"
               min="100000"
               step="50000"
               value={targetBudgetRaw}
               onChange={(e) => setTargetBudgetRaw(e.target.value)}
               placeholder="e.g. 6500000"
-              className="w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-4 py-3 font-mono text-sm tabular-nums text-[#faf9f5] placeholder-[#8e8b82] focus:border-[#cc5b2b] focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-[#2e2c29] bg-[#24221f] px-4 py-3 font-mono text-sm tabular-nums text-[#faf9f5] placeholder-[#8e8b82] focus:border-[#cc5b2b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
             />
           </div>
         </div>
@@ -226,7 +238,7 @@ function AiAdvisorPanel({
                 key={sample}
                 type="button"
                 onClick={() => setBrief(sample)}
-                className="cursor-pointer rounded-full border border-[#2e2c29] bg-[#24221f] px-3 py-1 text-xs text-[#cbccc4] transition hover:border-[#cc5b2b] hover:text-[#faf9f5]"
+                className="cursor-pointer rounded-full border border-[#2e2c29] bg-[#24221f] px-3 py-1.5 text-left text-xs text-[#cbccc4] transition hover:border-[#cc5b2b] hover:text-[#faf9f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
               >
                 {sample}
               </button>
@@ -236,14 +248,14 @@ function AiAdvisorPanel({
           <button
             type="submit"
             disabled={isLoading}
-            className="cursor-pointer rounded-lg bg-[#cc5b2b] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#b2491d] disabled:opacity-60"
+            className="min-h-[44px] w-full shrink-0 cursor-pointer rounded-lg bg-[#cc5b2b] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#b2491d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b] focus-visible:ring-offset-2 focus-visible:ring-offset-[#181715] disabled:opacity-60 sm:w-auto"
           >
             {isLoading ? "Analyzing..." : "Analyze & Optimize"}
           </button>
         </div>
 
         {errorMsg && (
-          <p role="alert" className="text-sm text-[#f28b82]">
+          <p id="advisor-error" role="alert" className="text-sm text-[#f28b82]">
             {errorMsg}
           </p>
         )}
@@ -269,7 +281,7 @@ function AiAdvisorPanel({
                 >
                   {analysis.advisory.budgetStatus === "within" ? (
                     <>
-                      <CheckCircle2 size={14} />
+                      <CheckCircle2 size={14} aria-hidden="true" />
                       Within Budget (₹{" "}
                       {Math.abs(
                         analysis.advisory.deltaFromBudgetInr ?? 0
@@ -278,7 +290,7 @@ function AiAdvisorPanel({
                     </>
                   ) : (
                     <>
-                      <AlertTriangle size={14} />
+                      <AlertTriangle size={14} aria-hidden="true" />
                       Over Target by ₹{" "}
                       {(
                         analysis.advisory.deltaFromBudgetInr ?? 0
@@ -399,7 +411,7 @@ function AiAdvisorPanel({
                         className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#e8a55a] hover:text-[#faf9f5]"
                       >
                         Apply Scenario
-                        <ArrowRight size={13} />
+                        <ArrowRight size={13} aria-hidden="true" />
                       </button>
                     </div>
                   </div>

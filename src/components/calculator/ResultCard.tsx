@@ -67,13 +67,17 @@ function ResultCard({
   };
 
   return (
-    <div className="min-w-0 space-y-5 rounded-2xl border border-bw-border bg-bw-soft p-4 sm:space-y-6 sm:p-6 md:p-8">
+    <div
+      role="region"
+      aria-label="Estimate summary and Bill of Quantities"
+      className="min-w-0 space-y-5 rounded-2xl border border-bw-border bg-bw-soft p-4 sm:space-y-6 sm:p-6 md:p-8"
+    >
       <div className="flex flex-col justify-between gap-4 border-b border-bw-border pb-6 md:flex-row md:items-end">
-        <div>
+        <div className="min-w-0">
           <span className="font-mono text-xs uppercase tracking-widest text-bw-muted">
             Estimated Project Cost
           </span>
-          <div className="mt-2 font-mono text-3xl font-semibold tabular-nums whitespace-nowrap text-bw-success sm:text-4xl md:text-5xl">
+          <div className="mt-2 break-words font-mono text-2xl font-semibold tabular-nums text-bw-success sm:whitespace-nowrap sm:text-4xl md:text-5xl">
             <Counter value={totalCost} locale="en-IN" prefix="₹ " />
           </div>
           {contingencyCost > 0 && (
@@ -149,16 +153,33 @@ function ResultCard({
 
         <div className="min-w-0 overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
+            <caption className="sr-only">
+              Bill of quantities material breakdown
+            </caption>
             <thead>
               <tr className="border-b border-bw-border font-mono text-[11px] uppercase tracking-wider text-bw-muted sm:text-xs">
-                <th className="py-2.5 pr-3 font-medium sm:py-3 sm:pr-4">Item</th>
-                <th className="py-2.5 pr-3 font-medium whitespace-nowrap sm:py-3 sm:pr-4">
+                <th
+                  scope="col"
+                  className="py-2.5 pr-3 font-medium sm:py-3 sm:pr-4"
+                >
+                  Item
+                </th>
+                <th
+                  scope="col"
+                  className="py-2.5 pr-3 font-medium whitespace-nowrap sm:py-3 sm:pr-4"
+                >
                   Quantity
                 </th>
-                <th className="py-2.5 pr-3 font-medium whitespace-nowrap sm:py-3 sm:pr-4">
+                <th
+                  scope="col"
+                  className="py-2.5 pr-3 font-medium whitespace-nowrap sm:py-3 sm:pr-4"
+                >
                   Unit Rate
                 </th>
-                <th className="py-2.5 text-right font-medium whitespace-nowrap sm:py-3">
+                <th
+                  scope="col"
+                  className="py-2.5 text-right font-medium whitespace-nowrap sm:py-3"
+                >
                   Est. Cost
                 </th>
               </tr>
@@ -223,7 +244,7 @@ function ResultCard({
                     </span>
                   )}
                 </div>
-                <div className="mt-2 font-mono text-xl font-semibold tabular-nums whitespace-nowrap sm:text-2xl">
+                <div className="mt-2 font-mono text-lg font-semibold tabular-nums sm:whitespace-nowrap sm:text-2xl">
                   ₹ {tier.totalCost.toLocaleString("en-IN")}
                 </div>
                 <div
@@ -314,9 +335,9 @@ function ResultCard({
             type="button"
             disabled={isSaving}
             onClick={handleSaveClick}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-bw-ink bg-bw-surface px-6 py-3.5 text-sm font-medium text-bw-ink transition hover:bg-bw-ink hover:text-bw-canvas disabled:opacity-60"
+            className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-bw-ink bg-bw-surface px-6 py-3.5 text-sm font-medium text-bw-ink transition hover:bg-bw-ink hover:text-bw-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40 disabled:opacity-60 sm:w-auto"
           >
-            <Bookmark size={16} />
+            <Bookmark size={16} aria-hidden="true" />
             {isSaving
               ? "Saving..."
               : isCloudSignedIn

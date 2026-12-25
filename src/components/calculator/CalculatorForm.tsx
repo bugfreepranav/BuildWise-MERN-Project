@@ -267,14 +267,21 @@ function CalculatorForm() {
               <input
                 id="calc-area"
                 type="number"
+                inputMode="decimal"
                 min="1"
                 step="any"
                 placeholder="e.g. 1500"
+                aria-invalid={Boolean(errors.area)}
+                aria-describedby={errors.area ? "calc-area-error" : undefined}
                 {...register("area", { valueAsNumber: true })}
-                className="w-full rounded-lg border border-bw-input-border bg-bw-input px-4 py-3 font-mono text-sm tabular-nums text-bw-ink focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
+                className="min-h-[44px] w-full rounded-lg border border-bw-input-border bg-bw-input px-4 py-3 font-mono text-sm tabular-nums text-bw-ink focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
               />
               {errors.area && (
-                <p role="alert" className="mt-2 text-xs text-bw-danger">
+                <p
+                  id="calc-area-error"
+                  role="alert"
+                  className="mt-2 text-xs text-bw-danger"
+                >
                   {errors.area.message}
                 </p>
               )}
@@ -390,18 +397,27 @@ function CalculatorForm() {
               <input
                 id="calc-rate"
                 type="number"
+                inputMode="decimal"
                 min="500"
                 max="50000"
                 step="any"
                 placeholder="Leave blank for indicative rate"
+                aria-invalid={Boolean(errors.customRatePerSqft)}
+                aria-describedby={
+                  errors.customRatePerSqft ? "calc-rate-error" : undefined
+                }
                 {...register("customRatePerSqft", {
                   setValueAs: (v: string) =>
                     v === "" ? undefined : Number(v),
                 })}
-                className="w-full rounded-lg border border-bw-input-border bg-bw-input px-4 py-3 font-mono text-sm tabular-nums text-bw-ink focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none"
+                className="min-h-[44px] w-full rounded-lg border border-bw-input-border bg-bw-input px-4 py-3 font-mono text-sm tabular-nums text-bw-ink focus:border-[#cc5b2b] focus:bg-bw-input-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
               />
               {errors.customRatePerSqft && (
-                <p role="alert" className="mt-2 text-xs text-bw-danger">
+                <p
+                  id="calc-rate-error"
+                  role="alert"
+                  className="mt-2 text-xs text-bw-danger"
+                >
                   {errors.customRatePerSqft.message}
                 </p>
               )}
@@ -425,7 +441,7 @@ function CalculatorForm() {
 
           <button
             type="submit"
-            className="mt-7 w-full cursor-pointer rounded-lg bg-[#cc5b2b] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#b2491d]"
+            className="mt-7 min-h-[44px] w-full cursor-pointer rounded-lg bg-[#cc5b2b] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#b2491d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b] focus-visible:ring-offset-2"
           >
             Calculate Estimate
           </button>
@@ -447,7 +463,7 @@ function CalculatorForm() {
           <div className="rounded-2xl border border-bw-border bg-bw-surface p-5 sm:p-7">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 font-display text-2xl font-normal text-bw-ink">
-                <Cloud size={18} className="text-bw-accent" />
+                <Cloud size={18} aria-hidden="true" className="text-bw-accent" />
                 Cloud Saved Estimates
               </h2>
               <Link
@@ -475,8 +491,9 @@ function CalculatorForm() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+                      aria-label={`Load ${item.label}`}
                       onClick={() => handleLoadResult(item.label, item.result)}
-                      className="cursor-pointer rounded-lg border border-bw-border bg-bw-canvas px-3 py-1.5 text-xs font-medium text-bw-ink hover:bg-bw-card"
+                      className="min-h-[36px] cursor-pointer rounded-lg border border-bw-border bg-bw-canvas px-3 py-1.5 text-xs font-medium text-bw-ink hover:bg-bw-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
                     >
                       Load
                     </button>
@@ -484,9 +501,9 @@ function CalculatorForm() {
                       type="button"
                       aria-label={`Delete ${item.label}`}
                       onClick={() => deleteCloudMutation.mutate(item._id)}
-                      className="cursor-pointer rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger"
+                      className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -499,7 +516,7 @@ function CalculatorForm() {
           <div className="rounded-2xl border border-bw-border bg-bw-surface p-5 sm:p-7">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 font-display text-2xl font-normal text-bw-ink">
-                <BookmarkCheck size={18} className="text-bw-accent" />
+                <BookmarkCheck size={18} aria-hidden="true" className="text-bw-accent" />
                 Recent Saved Estimates (Browser)
               </h2>
               <div className="flex items-center gap-4 text-sm">
@@ -535,8 +552,9 @@ function CalculatorForm() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+                      aria-label={`Load ${item.label}`}
                       onClick={() => handleLoadResult(item.label, item.result)}
-                      className="cursor-pointer rounded-lg border border-bw-border bg-bw-canvas px-3 py-1.5 text-xs font-medium text-bw-ink hover:bg-bw-card"
+                      className="min-h-[36px] cursor-pointer rounded-lg border border-bw-border bg-bw-canvas px-3 py-1.5 text-xs font-medium text-bw-ink hover:bg-bw-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
                     >
                       Load
                     </button>
@@ -544,9 +562,9 @@ function CalculatorForm() {
                       type="button"
                       aria-label={`Delete ${item.label}`}
                       onClick={() => handleDeleteLocal(item.id)}
-                      className="cursor-pointer rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger"
+                      className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-bw-subtle hover:bg-bw-accent-soft hover:text-bw-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b]/40"
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>

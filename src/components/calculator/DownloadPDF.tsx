@@ -251,7 +251,7 @@ function DownloadPDF({ result, pieChartRef, barChartRef }: DownloadPDFProps) {
       type="button"
       disabled={isGenerating}
       onClick={generatePDF}
-      className="cursor-pointer rounded-lg bg-[#cc5b2b] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d] disabled:cursor-not-allowed disabled:opacity-60"
+      className="min-h-[44px] w-full cursor-pointer rounded-lg bg-[#cc5b2b] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#b2491d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc5b2b] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
     >
       {isGenerating ? "Generating PDF..." : "Download Proposal PDF"}
     </button>
