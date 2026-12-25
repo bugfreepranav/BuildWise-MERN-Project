@@ -46,7 +46,7 @@ Audit of `src/`, `server/`, and `shared/`. Initial small safe fixes landed on `a
 | # | File & Line | Severity | Finding | Fix Applied & Verification |
 |---|---|---|---|---|
 | 17 | `shared/estimator.ts:201-221` | Medium | Scaled grey-structure BOQ items could overshoot `materialsBudget` by `₹1` on tiny schema-valid areas (e.g., `area: 0.025`). | Merged via `agent/boq-tests` (`97ef304`): `while (overflow > 0)` decrements the largest positive item by `₹1` and recomputes `unitRate`. Covered in `shared/estimator.test.ts`. |
-| 18 | `src/components/calculator/DownloadPDF.tsx:16-59,215-217` | Medium | Chart `<canvas>` snapshots captured in Dark Mode carried light grey legend/tick text onto the white PDF background. | Added `captureChartForPdf` helper (`agent/bugfix-e2e`) to synchronously apply light-mode legend/tick/grid/pie-border colors with `chart.update("none")`, capture PNG, and restore original colors in `finally`. (Visual inspection of the generated PDF binary remains untested in CI.) |
+| 18 | `src/utils/pdfCharts.ts` & `src/components/calculator/DownloadPDF.tsx` | Medium | Chart `<canvas>` snapshots captured in Dark Mode carried light grey legend/tick text onto the white PDF background. | Extracted `captureChartForPdf` (`agent/bugfix-e2e` → `agent/dark-pdf-check`) to synchronously apply light-mode legend/tick/grid/pie-border colors with `chart.update("none")`, capture PNG, and restore original colors in `finally`. Unit-tested in `src/utils/pdfCharts.test.ts`; 2-page PDF layout visually inspected locally via Node `jsPDF` (canvas chart PNGs require browser run). |
 
 ---
 
